@@ -81,43 +81,51 @@
 }
 
 @theme {
-  /* Default (Dark Mode) - DO NOT CHANGE THESE */
-  --color-bg-primary: #020617;
-  --color-bg-secondary: #0f172a;
-  --color-bg-tertiary: #1e293b;
-  --color-border-primary: #1e293b;
-  --color-border-secondary: #0f172a;
-  --color-text-primary: #f8fafc;
-  --color-text-secondary: #cbd5e1;
-  --color-text-muted: #94a3b8;
-  --color-text-dim: #64748b;
-  --color-text-subtle: #475569;
-  --color-text-faint: #334155;
-  --color-accent-primary: #8b5cf6;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Default (dark mode) */
+  --color-bg-primary: #0a0e1a;
+  --color-bg-secondary: #151b2c;
+  --color-bg-tertiary: #1e2538;
+  --color-border-primary: #222a3d;
+  --color-border-secondary: #181e2f;
+  --color-text-primary: #f4f4f8;
+  --color-text-secondary: #d9dae4;
+  --color-text-muted: #a4a7ba;
+  --color-text-dim: #8b8fa4;
+  --color-text-subtle: #6c7187;
+  --color-text-faint: #3b4257;
+  --color-accent-primary: #a78bfa;
   --color-accent-secondary: #a78bfa;
-  --color-accent-pink: #ec4899;
-  --color-success: #10b981;
-  --color-danger: #ef4444;
+  --color-accent-soft: #272449;
+  --color-on-accent: #1a1033;
+  --color-success: #34d399;
+  --color-danger: #f87171;
+  --color-danger-soft: #3a1d26;
+  --color-trophy: #fbbf24;
 }
 
-/* Light Mode Override - Soft purple/blue palette */
+/* Light mode override */
 :root:not(.dark) {
-  --color-bg-primary: #faf8ff;      /* Very soft purple-white */
-  --color-bg-secondary: #f3f0ff;    /* Soft lavender */
-  --color-bg-tertiary: #ede9fe;     /* Light purple */
-  --color-border-primary: #ddd6fe;  /* Soft purple border */
-  --color-border-secondary: #e9e5ff; /* Lighter purple border */
-  --color-text-primary: #1e1b4b;    /* Deep indigo */
-  --color-text-secondary: #4c1d95;  /* Purple-900 */
-  --color-text-muted: #7c3aed;      /* Violet-600 */
-  --color-text-dim: #a78bfa;        /* Violet-400 */
-  --color-text-subtle: #c4b5fd;     /* Violet-300 */
-  --color-text-faint: #ddd6fe;      /* Violet-200 */
-  --color-accent-primary: #8b5cf6;  /* Violet-500 - keep same */
-  --color-accent-secondary: #a78bfa; /* Violet-400 - keep same */
-  --color-accent-pink: #ec4899;     /* Pink-500 - keep same */
-  --color-success: #10b981;         /* Emerald-500 - keep same */
-  --color-danger: #ef4444;          /* Red-500 - keep same */
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f3f3f6;
+  --color-bg-tertiary: #e8e7ee;
+  --color-border-primary: #e6e5ed;
+  --color-border-secondary: #efeef4;
+  --color-text-primary: #1d1b33;
+  --color-text-secondary: #3a3752;
+  --color-text-muted: #5f5b78;
+  --color-text-dim: #75718e;
+  --color-text-subtle: #9a97ad;
+  --color-text-faint: #c9c7d5;
+  --color-accent-primary: #6a46d8;
+  --color-accent-secondary: #6a46d8;
+  --color-accent-soft: #eeebfb;
+  --color-on-accent: #ffffff;
+  --color-success: #059669;
+  --color-danger: #c53b3b;
+  --color-danger-soft: #f8e9e9;
+  --color-trophy: #b7791f;
 }
 
 @layer base {
@@ -127,8 +135,10 @@
   }
 
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
 
   html {
@@ -175,6 +185,17 @@
     font-size: var(--text-base);
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
 
   /* Custom scrollbar styles */

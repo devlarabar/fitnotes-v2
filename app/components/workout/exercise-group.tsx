@@ -18,37 +18,35 @@ export function ExerciseGroup({
   readOnly = false
 }: Props) {
   return (
-    <div className="bg-bg-tertiary/30 rounded-2xl p-4 border border-border-primary">
+    <section>
       <button
         type="button"
-        className={`flex w-full items-center gap-3 mb-3 text-left cursor-pointer
-          hover:opacity-80 transition-opacity`}
+        className="mb-1 flex w-full items-center gap-3 py-1 text-left cursor-pointer"
         onClick={onExerciseClick}
       >
-        <IconContainer>
-          <Dumbbell size={18} />
+        <IconContainer size="sm">
+          <Dumbbell size={16} />
         </IconContainer>
-        <div className="flex-1">
-          <h4 className="font-bold text-text-primary">{exercise.name}</h4>
-          <p className="text-xs text-text-primary0 uppercase tracking-wider">
+        <span className="flex min-w-0 flex-1 items-baseline gap-2">
+          <span className="truncate text-lg font-bold text-text-primary">
+            {exercise.name}
+          </span>
+          <span className="shrink-0 text-sm text-text-muted">
             {exercise.categories?.name}
-          </p>
-        </div>
-        <ChevronRight size={20} className="text-text-subtle" />
+          </span>
+        </span>
+        <ChevronRight size={20} className="text-text-muted" />
       </button>
 
-      <div className="space-y-2">
-        {sets.map((set, idx) => (
-          <div key={set.id} className="group">
-            <SetRow
-              set={set}
-              index={idx}
-              measurementType={exercise.measurement_type?.name}
-              readOnly={readOnly}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
+      {sets.map((set, idx) => (
+        <SetRow
+          key={set.id}
+          set={set}
+          index={idx}
+          exercise={exercise}
+          readOnly={readOnly}
+        />
+      ))}
+    </section>
   );
 }

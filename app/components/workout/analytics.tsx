@@ -1,14 +1,7 @@
 import React, { useMemo } from 'react';
 import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { Card } from '@/app/components/ui';
-import { 
-  Calendar, 
-  TrendingUp, 
-  Dumbbell, 
-  Activity,
-  Flame,
-  Award
-} from 'lucide-react';
+import { Stat } from '@/app/components/ui/stat';
 
 interface AnalyticsStats {
   workoutDays: number;
@@ -136,105 +129,57 @@ export function Analytics() {
     };
   }, [workouts]);
 
-  const StatCard = ({ 
-    icon: Icon, 
-    label, 
-    value, 
-    color 
-  }: { 
-    icon: any; 
-    label: string; 
-    value: string | number; 
-    color: string;
-  }) => (
-    <Card className="p-6">
-      <div className="flex items-start gap-4">
-        <div className={`p-3 rounded-xl ${color}`}>
-          <Icon size={24} className="text-white" />
-        </div>
-        <div className="flex-1">
-          <p className="text-sm text-text-dim font-medium mb-1">{label}</p>
-          <p className="text-2xl font-bold text-text-primary">{value}</p>
-        </div>
-      </div>
-    </Card>
-  );
+  const dayUnit = (count: number) => (count === 1 ? 'day' : 'days');
 
   return (
-    <div className="space-y-6">
-      <div className="text-center mb-8">
-        <h3 className="text-lg font-bold text-text-primary mb-2">
-          Last 90 Days
-        </h3>
-        <p className="text-sm text-text-dim">
-          Your workout journey at a glance
-        </p>
+    <div className="space-y-4">
+      <div className="text-center">
+        <h3 className="text-lg font-bold text-text-primary">Last 90 days</h3>
+        <p className="text-text-muted">Your workout journey at a glance</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <StatCard
-          icon={Calendar}
-          label="Workout Days"
-          value={`${stats.workoutDays} / ${stats.totalDays}`}
-          color="bg-blue-500"
-        />
-        
-        <StatCard
-          icon={TrendingUp}
-          label="Active Rate"
-          value={`${stats.workoutPercentage}%`}
-          color="bg-green-500"
-        />
-        
-        <StatCard
-          icon={Dumbbell}
-          label="Total Sets"
-          value={stats.totalSets}
-          color="bg-purple-500"
-        />
-        
-        <StatCard
-          icon={Activity}
-          label="Unique Exercises"
-          value={stats.totalExercises}
-          color="bg-orange-500"
-        />
-        
-        <StatCard
-          icon={Flame}
-          label="Current Streak"
-          value={`${stats.currentStreak} ${stats.currentStreak === 1 ? 'day' : 'days'}`}
-          color="bg-red-500"
-        />
-        
-        <StatCard
-          icon={Award}
-          label="Longest Streak"
-          value={`${stats.longestStreak} ${stats.longestStreak === 1 ? 'day' : 'days'}`}
-          color="bg-yellow-500"
-        />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <Card>
+          <Stat label="Workout days" value={stats.workoutDays} unit={`/ ${stats.totalDays}`} />
+        </Card>
+        <Card>
+          <Stat label="Active rate" value={`${stats.workoutPercentage}%`} />
+        </Card>
+        <Card>
+          <Stat label="Total sets" value={stats.totalSets} />
+        </Card>
+        <Card>
+          <Stat label="Unique exercises" value={stats.totalExercises} />
+        </Card>
+        <Card>
+          <Stat
+            label="Current streak"
+            value={stats.currentStreak}
+            unit={dayUnit(stats.currentStreak)}
+          />
+        </Card>
+        <Card>
+          <Stat
+            label="Longest streak"
+            value={stats.longestStreak}
+            unit={dayUnit(stats.longestStreak)}
+          />
+        </Card>
       </div>
 
       {stats.workoutDays > 0 && (
-        <Card className="p-6">
-          <div className="text-center">
-            <p className="text-sm text-text-dim mb-2">Most Active Day</p>
-            <p className="text-xl font-bold text-accent-primary">
-              {stats.mostActiveDay}
-            </p>
-          </div>
-        </Card>
+        <div className="rounded-2xl bg-accent-soft px-5 py-4 text-center">
+          <p className="text-text-muted">Most active day</p>
+          <p className="text-3xl font-bold text-text-primary">
+            {stats.mostActiveDay}
+          </p>
+        </div>
       )}
 
       {stats.workoutDays === 0 && (
-        <Card className="p-12">
-          <div className="text-center">
-            <Activity size={48} className="mx-auto text-text-dim mb-4" />
-            <p className="text-text-muted">
-              No workouts in the last 90 days. Time to get started!
-            </p>
-          </div>
-        </Card>
+        <p className="py-16 text-center text-text-muted">
+          No workouts in the last 90 days. Time to get started!
+        </p>
       )}
     </div>
   );

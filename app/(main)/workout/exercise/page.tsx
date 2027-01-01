@@ -50,6 +50,7 @@ function ExercisePageContent() {
       onSelect={(exercise) => {
         const params = new URLSearchParams();
         params.set('exerciseId', String(exercise.id));
+        params.set('categoryId', String(category.id));
         if (dateParam) params.set('date', dateParam);
         router.push(`/workout?${params}`);
       }}

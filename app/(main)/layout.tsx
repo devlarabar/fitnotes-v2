@@ -33,11 +33,11 @@ export default function MainLayout({
   };
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-secondary">
+    <div className="min-h-screen bg-bg-primary text-text-primary">
       <Sidebar activeTab={getActiveTab()} setActiveTab={setActiveTab} />
 
       <div className="md:pl-64 flex flex-col min-h-screen">
-        <main className="flex-1 max-w-2xl mx-auto w-full px-6 pt-12 pb-32">
+        <main className="flex-1 max-w-2xl mx-auto w-full px-5 pt-6 pb-32 md:pt-8">
           {children}
         </main>
       </div>

@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { FormInput } from '@/app/components/ui/form-input';
 import { FormSelect } from '@/app/components/ui/form-select';
-import { Button } from '@/app/components/ui';
+import { Button, SectionHeader } from '@/app/components/ui';
 import { Trash2 } from 'lucide-react';
 
 interface DevUser {
@@ -223,226 +223,149 @@ export default function DevPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-4xl font-black text-text-primary mb-2">Dev Tools</h1>
-        <p className="text-text-muted">Manage exercises, users, and trainer relationships</p>
-      </div>
+      <SectionHeader
+        title="Dev tools"
+        subtitle="Manage exercises, users and trainer relationships"
+      />
 
-      {/* Add Exercise */}
-      <div className="bg-bg-secondary rounded-3xl p-8 border border-border-secondary">
-        <h2 className="text-2xl font-bold text-text-primary mb-6">Add New Exercise</h2>
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <section>
+        <h2 className="mb-4 text-lg font-bold text-text-primary">Add new exercise</h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
           <FormInput
-            id="exercise-name"
-            label="Exercise Name"
+            label="Exercise name"
             type="text"
             value={exerciseName}
             onChange={(e) => setExerciseName(e.target.value)}
-            placeholder="e.g., Bench Press"
+            placeholder="e.g. Hip Thrust"
           />
-          <FormSelect
-            id="category"
-            label="Category"
-            options={categories}
-            value={selectedCategory ?? ''}
-            onChange={(e) => setSelectedCategory(Number(e.target.value))}
-            placeholder="Select a category"
-          />
-          <FormSelect
-            id="measurement-type"
-            label="Measurement Type"
-            options={measurementTypes}
-            value={selectedMeasurementType ?? ''}
-            onChange={(e) => setSelectedMeasurementType(Number(e.target.value))}
-            placeholder="Select a measurement type"
-          />
+          <div className="grid grid-cols-2 gap-3">
+            <FormSelect
+              label="Category"
+              options={categories}
+              value={selectedCategory ?? ''}
+              onChange={(e) => setSelectedCategory(Number(e.target.value))}
+              placeholder="Select a category"
+            />
+            <FormSelect
+              label="Measurement"
+              options={measurementTypes}
+              value={selectedMeasurementType ?? ''}
+              onChange={(e) => setSelectedMeasurementType(Number(e.target.value))}
+              placeholder="Select a measurement type"
+            />
+          </div>
           <Button
             type="submit"
             disabled={isSubmitting}
-            variant="primary"
             size="lg"
             className="w-full"
           >
-            {isSubmitting ? 'Adding...' : 'Add Exercise'}
+            {isSubmitting ? 'Adding...' : 'Add exercise'}
           </Button>
         </form>
-      </div>
+      </section>
 
-      {/* User Role Management */}
-      <div className="bg-bg-secondary rounded-3xl p-8 border border-border-secondary">
-        <h2 className="text-2xl font-bold text-text-primary mb-2">User Roles</h2>
-        <p className="text-text-muted text-sm mb-6">
+      <section>
+        <h2 className="text-lg font-bold text-text-primary">User roles</h2>
+        <p className="mb-3 text-sm text-text-muted">
           Toggle trainer status for users. Dev and demo accounts cannot be changed.
         </p>
 
         {usersLoading ? (
-          <p className="text-text-muted text-sm">Loading users...</p>
+          <p className="text-sm text-text-muted">Loading users...</p>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-3">
             {devUsers
               .filter(u => u.role !== 'dev' && u.role !== 'demo')
               .map(u => {
                 const name = [u.first_name, u.last_name].filter(Boolean).join(' ');
                 const isUpdating = updatingRoleFor === u.id;
+                const actionLabel = u.role === 'trainer' ? 'Remove trainer' : 'Make trainer';
                 return (
-                  <div
-                    key={u.id}
-                    className="flex items-center justify-between p-4 rounded-2xl
-                      bg-bg-tertiary/30 border border-border-primary"
-                  >
-                    <div>
-                      {name && (
-                        <p className="text-sm font-bold text-text-primary">{name}</p>
-                      )}
-                      <p className="text-sm text-text-muted">{u.email}</p>
+                  <div key={u.id} className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-lg text-text-primary">{name || u.email}</p>
+                      <p className="text-sm text-text-muted">{u.role}</p>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className={`text-xs font-bold uppercase tracking-wider px-2 py-1 rounded-lg ${
-                        u.role === 'trainer'
-                          ? 'bg-accent-primary/20 text-accent-secondary'
-                          : 'bg-bg-tertiary text-text-dim'
-                      }`}>
-                        {u.role}
-                      </span>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={isUpdating}
-                        onClick={() => handleToggleTrainerRole(u)}
-                      >
-                        {isUpdating
-                          ? '...'
-                          : u.role === 'trainer'
-                            ? 'Remove trainer'
-                            : 'Make trainer'
-                        }
-                      </Button>
-                    </div>
+                    <Button
+                      variant="secondary"
+                      disabled={isUpdating}
+                      onClick={() => handleToggleTrainerRole(u)}
+                    >
+                      {isUpdating ? '...' : actionLabel}
+                    </Button>
                   </div>
                 );
               })}
             {devUsers.filter(u => u.role !== 'dev' && u.role !== 'demo').length === 0 && (
-              <p className="text-text-muted text-sm">No users found.</p>
+              <p className="text-sm text-text-muted">No users found.</p>
             )}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Trainer Relationships */}
-      <div className="bg-bg-secondary rounded-3xl p-8 border border-border-secondary">
-        <h2 className="text-2xl font-bold text-text-primary mb-2">
-          Trainer Relationships
-        </h2>
-        <p className="text-text-muted text-sm mb-6">
-          Link a trainer to their trainee (1:1). Each person can only be in one relationship.
-        </p>
-
-        {/* Existing relationships */}
-        {relationships.length > 0 && (
-          <div className="space-y-2 mb-6">
-            {relationships.map(rel => (
-              <div
-                key={rel.id}
-                className="flex items-center justify-between p-4 rounded-2xl
-                  bg-bg-tertiary/30 border border-border-primary"
-              >
-                <div className="text-sm">
-                  <span className="font-bold text-text-primary">
-                    {getUserLabel(rel.trainer_id)}
-                  </span>
-                  <span className="text-text-muted mx-2">→</span>
-                  <span className="text-text-secondary">
-                    {getUserLabel(rel.trainee_id)}
-                  </span>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={deletingRelationshipId === rel.id}
-                  onClick={() => handleDeleteRelationship(rel.id)}
-                  className="text-text-faint hover:text-danger"
-                >
-                  {deletingRelationshipId === rel.id
-                    ? '...'
-                    : <Trash2 size={16} />
-                  }
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Create new relationship */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-bold text-text-secondary uppercase tracking-wider">
-            New Relationship
-          </h3>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">
-                Trainer
-              </label>
-              <select
-                className={`w-full bg-bg-tertiary border border-border-primary rounded-xl
-                  px-4 py-3 text-sm text-text-primary focus:outline-none
-                  focus:border-accent-primary`}
-                value={selectedTrainerId ?? ''}
-                onChange={e => setSelectedTrainerId(Number(e.target.value) || null)}
-              >
-                <option value="">Select trainer...</option>
-                {trainerUsers.map(u => {
-                  const name = [u.first_name, u.last_name].filter(Boolean).join(' ');
-                  return (
-                    <option key={u.id} value={u.id}>
-                      {name ? `${name} (${u.email})` : u.email}
-                    </option>
-                  );
-                })}
-              </select>
-              {trainerUsers.length === 0 && (
-                <p className="text-xs text-text-muted mt-1">
-                  No users with trainer role yet.
-                </p>
-              )}
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-text-muted mb-2 uppercase tracking-wider">
-                Trainee
-              </label>
-              <select
-                className={`w-full bg-bg-tertiary border border-border-primary rounded-xl
-                  px-4 py-3 text-sm text-text-primary focus:outline-none
-                  focus:border-accent-primary`}
-                value={selectedTraineeId ?? ''}
-                onChange={e => setSelectedTraineeId(Number(e.target.value) || null)}
-              >
-                <option value="">Select trainee...</option>
-                {traineeUsers.map(u => {
-                  const name = [u.first_name, u.last_name].filter(Boolean).join(' ');
-                  return (
-                    <option key={u.id} value={u.id}>
-                      {name ? `${name} (${u.email})` : u.email}
-                    </option>
-                  );
-                })}
-              </select>
-              {traineeUsers.length === 0 && (
-                <p className="text-xs text-text-muted mt-1">
-                  No regular users available.
-                </p>
-              )}
-            </div>
-          </div>
-          <Button
-            variant="primary"
-            disabled={savingRelationship || !selectedTrainerId || !selectedTraineeId}
-            onClick={handleCreateRelationship}
-            className="w-full"
-          >
-            {savingRelationship ? 'Creating...' : 'Create Relationship'}
-          </Button>
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-text-primary">Trainer relationships</h2>
+          <p className="text-sm text-text-muted">
+            Link a trainer to their trainee (1:1). Each person can only be in one relationship.
+          </p>
         </div>
-      </div>
+
+        {relationships.map(rel => (
+          <div key={rel.id} className="flex items-center justify-between gap-4">
+            <p className="min-w-0 text-lg text-text-primary">
+              {getUserLabel(rel.trainer_id)} trains {getUserLabel(rel.trainee_id)}
+            </p>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Delete relationship"
+              disabled={deletingRelationshipId === rel.id}
+              onClick={() => handleDeleteRelationship(rel.id)}
+              className="hover:text-danger"
+            >
+              <Trash2 size={18} />
+            </Button>
+          </div>
+        ))}
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <FormSelect
+              label="Trainer"
+              placeholder="Select trainer"
+              options={trainerUsers.map(u => ({ id: u.id, name: getUserLabel(u.id) }))}
+              value={selectedTrainerId ?? ''}
+              onChange={e => setSelectedTrainerId(Number(e.target.value) || null)}
+            />
+            {trainerUsers.length === 0 && (
+              <p className="mt-1 text-xs text-text-muted">No users with trainer role yet.</p>
+            )}
+          </div>
+          <div>
+            <FormSelect
+              label="Trainee"
+              placeholder="Select trainee"
+              options={traineeUsers.map(u => ({ id: u.id, name: getUserLabel(u.id) }))}
+              value={selectedTraineeId ?? ''}
+              onChange={e => setSelectedTraineeId(Number(e.target.value) || null)}
+            />
+            {traineeUsers.length === 0 && (
+              <p className="mt-1 text-xs text-text-muted">No regular users available.</p>
+            )}
+          </div>
+        </div>
+        <Button
+          variant="secondary"
+          size="lg"
+          disabled={savingRelationship || !selectedTrainerId || !selectedTraineeId}
+          onClick={handleCreateRelationship}
+          className="w-full"
+        >
+          {savingRelationship ? 'Creating...' : 'Create relationship'}
+        </Button>
+      </section>
     </div>
   );
 }

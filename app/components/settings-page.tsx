@@ -1,9 +1,10 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Card } from './ui';
+import { Button } from './ui';
+import { DetailRow } from './ui/detail-row';
 import { signOut } from '@/app/lib/auth';
 import { toast } from 'sonner';
-import { LogOut, Sun, Moon } from 'lucide-react';
+import { Sun } from 'lucide-react';
 import { useAuth } from '@/app/hooks/use-auth';
 import { useUser } from '@/app/contexts/user-context';
 import { useTheme } from '@/app/contexts/theme-context';
@@ -25,106 +26,42 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="text-center py-12">
-        <div className="w-20 h-20 bg-bg-secondary rounded-4xl 
-          flex items-center justify-center text-text-faint 
-          border border-border-primary mx-auto mb-4"
-        >
-          <svg 
-            width="40" 
-            height="40" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            stroke="currentColor" 
-            strokeWidth="2.5"
-          >
-            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 
-              1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 
-              2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 
-              1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 
-              2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 
-              2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 
-              2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 
-              2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 
-              0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 
-              0 0-2-2z"
-            />
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-        </div>
-        <h2 className="text-2xl font-black text-text-primary">Settings</h2>
-        <p className="text-text-muted mt-2">v2.0.0 (Next.js + Supabase)</p>
+    <div className="space-y-5">
+      <div className="pb-2 pt-4 text-center">
+        <h1 className="text-2xl font-bold text-text-primary">Settings</h1>
+        <p className="text-text-muted">v2.0.0 (Next.js + Supabase)</p>
       </div>
 
-      <Card className="p-6 space-y-4">
-        <div>
-          <p className="text-xs text-text-dim uppercase
-            tracking-wider mb-1"
-          >
-            Appearance
-          </p>
-          <div className="flex items-center justify-between">
-            <p className="text-text-secondary">
-              {theme === 'dark' ? 'Dark' : 'Light'} Mode
-            </p>
-            <button
-              onClick={toggleTheme}
-              className="flex items-center gap-2 px-4 py-2
-                rounded-xl bg-bg-tertiary text-text-secondary
-                hover:text-text-primary transition-all
-                duration-300 font-bold hover:cursor-pointer"
-            >
-              {theme === 'dark'
-                ? <Sun size={18} />
-                : <Moon size={18} />
-              }
-              {theme === 'dark'
-                ? 'Light Mode'
-                : 'Dark Mode'
-              }
-            </button>
-          </div>
-        </div>
-      </Card>
+      <DetailRow
+        label="Appearance"
+        action={
+          <Button variant="secondary" onClick={toggleTheme}>
+            <Sun size={18} />
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </Button>
+        }
+      >
+        {theme === 'dark' ? 'Dark mode' : 'Light mode'}
+      </DetailRow>
 
-      <Card className="p-6 space-y-4">
-        <div>
-          <p className="text-xs text-text-dim uppercase tracking-wider mb-1">
-            Account
-          </p>
-          <p className="text-text-secondary">{authUser?.email}</p>
-        </div>
+      <DetailRow label="Account">{authUser?.email}</DetailRow>
 
-        {dbUser && (
-          <div>
-            <p className="text-xs text-text-dim uppercase tracking-wider mb-1">
-              Role
-            </p>
-            <p className="text-text-secondary font-mono">{dbUser.role}</p>
-          </div>
-        )}
+      {dbUser && <DetailRow label="Role">{dbUser.role}</DetailRow>}
 
-        {dbUser?.first_name && (
-          <div>
-            <p className="text-xs text-text-dim uppercase tracking-wider mb-1">
-              Name
-            </p>
-            <p className="text-text-secondary">
-              {dbUser.first_name} {dbUser.last_name}
-            </p>
-          </div>
-        )}
+      {dbUser?.first_name && (
+        <DetailRow label="Name">
+          {dbUser.first_name} {dbUser.last_name}
+        </DetailRow>
+      )}
 
-        <Button 
-          variant="danger" 
-          onClick={handleSignOut}
-          className="w-full"
-        >
-          <LogOut size={18} />
-          Sign Out
-        </Button>
-      </Card>
+      <Button
+        variant="danger-soft"
+        size="lg"
+        onClick={handleSignOut}
+        className="w-full"
+      >
+        Sign out
+      </Button>
     </div>
   );
 }

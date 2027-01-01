@@ -17,10 +17,10 @@ function ThemedToaster() {
       richColors
       toastOptions={{
         style: {
-          background: theme === 'dark' ? '#0f172a' : '#ffffff',
-          border: theme === 'dark' ? '1px solid #1e293b' : '1px solid #e5e7eb',
-          borderRadius: '20px',
-          color: theme === 'dark' ? '#f8fafc' : '#111827'
+          background: 'var(--color-bg-primary)',
+          border: '1px solid var(--color-border-primary)',
+          borderRadius: '12px',
+          color: 'var(--color-text-primary)'
         }
       }}
     />

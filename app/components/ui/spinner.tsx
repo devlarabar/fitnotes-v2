@@ -27,7 +27,7 @@ export function SpinnerInline({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin',
+        'w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin',
         className
       )}
     />
@@ -37,7 +37,7 @@ export function SpinnerInline({ className }: { className?: string }) {
 
 export function CenteredSpinner({ size = 'md', className }: SpinnerProps) {
   return (
-    <div className="flex items-center justify-center">
+    <div className="flex items-center justify-center py-16">
       <Spinner size={size} className={className} />
     </div>
   );
