@@ -145,14 +145,15 @@ export function useWorkout() {
       }
 
       // Check if this is a PR
-      const isPR = await checkIsPR(
-        exerciseId,
-        effectiveUserId,
-        set.weight,
-        set.reps,
-        set.distance,
-        set.time
-      );
+      const isPR = await checkIsPR(exerciseId, effectiveUserId, {
+        weight: set.weight,
+        weightUnit: weightUnits.find(unit => unit.id === set.weight_unit)?.name,
+        reps: set.reps,
+        distance: set.distance,
+        distanceUnit: distanceUnits
+          .find(unit => unit.id === set.distance_unit)?.name,
+        time: set.time,
+      });
 
       const workoutData: WorkoutData = {
         date: dateStr,

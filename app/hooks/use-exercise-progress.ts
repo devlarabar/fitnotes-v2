@@ -3,6 +3,7 @@ import { supabase } from '@/app/lib/supabase';
 import { Workout } from '@/app/lib/schema';
 import { useUser } from '@/app/contexts/user-context';
 import { timeToSeconds } from '@/app/lib/time';
+import { getPersonalRecordStats } from '@/app/lib/personal-records';
 
 type TimeRange = '30d' | '90d' | '1y' | 'all';
 
@@ -73,56 +74,14 @@ export function useExerciseProgress(
     }
   };
 
-  const getPRStats = () => {
-    if (history.length === 0) return null;
-
-    if (measurementType !== 'distance' && measurementType !== 'time') {
-      const maxWeight = Math.max(...history.map(s => s.weight || 0));
-      const setsAtMaxWeight = history.filter(s => s.weight === maxWeight);
-      const bestSet = setsAtMaxWeight.reduce((best, current) => {
-        return (current.reps || 0) > (best.reps || 0) ? current : best;
-      }, setsAtMaxWeight[0]);
-
-      return {
-        type: 'weight' as const,
-        maxWeight,
-        bestReps: bestSet?.reps || 0,
-        unit: bestSet?.weight_units?.name || 'kg'
-      };
-    }
-
-    if (measurementType === 'distance') {
-      const maxDistance = Math.max(...history.map(s => s.distance || 0));
-      const setsAtMaxDistance = history.filter(
-        s => s.distance === maxDistance && s.time
-      );
-      const bestSet = setsAtMaxDistance.reduce((best, current) => {
-        const bestTime = timeToSeconds(best.time!);
-        const currentTime = timeToSeconds(current.time!);
-        return currentTime < bestTime ? current : best;
-      }, setsAtMaxDistance[0]);
-
-      return {
-        type: 'distance' as const,
-        maxDistance,
-        bestTime: bestSet?.time ? timeToSeconds(bestSet.time) : 0,
-        unit: bestSet?.distance_units?.name || 'km'
-      };
-    }
-
-    if (measurementType === 'time') {
-      const maxTime = Math.max(
-        ...history.filter(s => s.time).map(s => timeToSeconds(s.time!))
-      );
-
-      return {
-        type: 'time' as const,
-        maxTime
-      };
-    }
-
-    return null;
-  };
+  const recordedSets = history.map(set => ({
+    weight: set.weight,
+    weightUnit: set.weight_units?.name,
+    reps: set.reps,
+    distance: set.distance,
+    distanceUnit: set.distance_units?.name,
+    time: set.time,
+  }));
 
   const getFilteredData = (timeRange: TimeRange) => {
     const now = new Date();
@@ -180,7 +139,7 @@ export function useExerciseProgress(
 
   return {
     loading,
-    prStats: getPRStats(),
+    prStats: getPersonalRecordStats(recordedSets, measurementType),
     getChartData
   };
 }
