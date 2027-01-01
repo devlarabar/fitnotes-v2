@@ -7,7 +7,8 @@ import {
   TrendingUp,
   SlidersHorizontal,
   Sun,
-  Code
+  Code,
+  BicepsFlexed
 } from 'lucide-react';
 import { cn } from '@/app/lib/utils';
 import { TabType } from '../lib/tabs';
@@ -63,10 +64,10 @@ export function Sidebar({ activeTab, setActiveTab }: Props) {
         <span
           className={`
             flex h-10 w-10 items-center justify-center rounded-xl
-            bg-accent-primary text-xl font-bold text-on-accent
+            bg-accent-primary text-on-accent
           `}
         >
-          F
+          <BicepsFlexed size={22} />
         </span>
         <span className="text-2xl font-bold text-text-primary">FitNotes</span>
       </button>
