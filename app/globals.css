@@ -40,7 +40,16 @@
   --color-tile: #0e2f33;
   --color-on-tile: #5eead4;
   --color-highlight: #332a12;
-  --color-marker: #5eead4;
+
+  /* Exercise categories, assigned in category id order */
+  --color-category-1: #5ea3ff;
+  --color-category-2: #2dd4bf;
+  --color-category-3: #fbbf24;
+  --color-category-4: #fb7185;
+  --color-category-5: #a78bfa;
+  --color-category-6: #4ade80;
+  --color-category-7: #fb923c;
+  --color-category-8: #94a3b8;
 }
 
 /* Light mode override */
@@ -63,7 +72,14 @@
   --color-tile: #dcf4f1;
   --color-on-tile: #0f7f76;
   --color-highlight: #fff4d6;
-  --color-marker: #14b8a6;
+  --color-category-1: #1d6ae5;
+  --color-category-2: #0d9488;
+  --color-category-3: #d97706;
+  --color-category-4: #e11d63;
+  --color-category-5: #7c3aed;
+  --color-category-6: #16a34a;
+  --color-category-7: #ea580c;
+  --color-category-8: #64748b;
   --color-success: #059669;
   --color-danger: #c53b3b;
   --color-danger-soft: #f8e9e9;

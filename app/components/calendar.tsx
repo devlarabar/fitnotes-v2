@@ -5,7 +5,9 @@ import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { cn, SectionHeader } from './ui';
 import { PeriodNavigation } from './ui/period-navigation';
 import { CenteredSpinner } from './ui/spinner';
+import { CalendarLegend } from './calendar-legend';
 import { formatIsoDate } from '@/app/lib/date';
+import { useCategoryColors } from '@/app/hooks/use-category-colors';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const MONTHS = [
@@ -20,8 +22,19 @@ interface Props {
 export default function Calendar({ onDateSelect }: Props) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const { workouts, loading } = useWorkoutData();
+  const categoryColors = useCategoryColors();
 
   const workoutDates = new Set(workouts.map(w => w.date));
+  const categoriesByDate = new Map<string, Set<number>>();
+  for (const workout of workouts) {
+    if (workout.category === null) continue;
+    const dayCategories = categoriesByDate.get(workout.date) ?? new Set<number>();
+    dayCategories.add(workout.category);
+    categoriesByDate.set(workout.date, dayCategories);
+  }
+  const categoriesOn = (date: Date) =>
+    [...(categoriesByDate.get(formatIsoDate(date)) ?? [])]
+      .sort((first, second) => first - second);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -97,6 +110,11 @@ export default function Calendar({ onDateSelect }: Props) {
   const today = new Date();
   const isCurrentMonthShown =
     year === today.getFullYear() && month === today.getMonth();
+  const monthCategoryIds = new Set(
+    calendarDays
+      .filter(item => item.isCurrentMonth)
+      .flatMap(item => categoriesOn(item.date))
+  );
 
   return (
     <div className="space-y-5">
@@ -121,6 +139,7 @@ export default function Calendar({ onDateSelect }: Props) {
 
         {calendarDays.map((item, idx) => {
           const workout = item.isCurrentMonth && hasWorkout(item.date);
+          const dayCategoryIds = workout ? categoriesOn(item.date) : [];
 
           return (
             <button
@@ -130,27 +149,32 @@ export default function Calendar({ onDateSelect }: Props) {
               onClick={() => handleDateClick(item.date, item.isCurrentMonth)}
               className={cn(
                 `mx-auto flex h-14 w-14 flex-col items-center justify-center gap-1
-                rounded-xl text-lg transition-colors enabled:cursor-pointer
-                enabled:hover:bg-bg-secondary`,
+                rounded-xl text-lg transition-colors enabled:cursor-pointer`,
                 {
                   'text-text-faint': !item.isCurrentMonth,
-                  'text-text-muted': item.isCurrentMonth && !workout,
-                  'font-bold text-text-primary': workout,
+                  'text-text-muted enabled:hover:bg-bg-secondary':
+                    item.isCurrentMonth && !workout,
+                  'bg-accent-soft font-bold text-text-primary hover:opacity-80': workout,
                   'outline-2 -outline-offset-2 outline-accent-primary':
                     item.isCurrentMonth && isToday(item.date),
                 }
               )}
             >
               {item.day}
-              <span
-                className={cn('h-1.5 w-1.5 rounded-full', {
-                  'bg-marker': workout,
-                })}
-              />
+              <span className="flex min-h-1.5 max-w-10 flex-wrap justify-center gap-0.5">
+                {dayCategoryIds.map(categoryId => (
+                  <span
+                    key={categoryId}
+                    className={cn('h-1.5 w-1.5 rounded-full', categoryColors.get(categoryId))}
+                  />
+                ))}
+              </span>
             </button>
           );
         })}
       </div>
+
+      <CalendarLegend categoryIds={monthCategoryIds} />
     </div>
   );
 }
