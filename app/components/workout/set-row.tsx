@@ -1,104 +1,34 @@
 import React, { useState } from 'react';
 import { Trash2, Trophy, MessageSquare, Save, X } from 'lucide-react';
 import { Workout } from '@/app/lib/schema';
-import { Button, SetNumberBadge, SpinnerInline } from '../ui';
+import { Button, SetNumberBadge } from '../ui';
 import { Textarea } from '../ui/form/textarea';
 import { SetInputs } from '../set-inputs';
-import { useWorkoutData } from '@/app/contexts/workout-data-context';
-import { supabase } from '@/app/lib/supabase';
-import { toast } from 'sonner';
-import { normalizeTimeForDb } from '@/app/lib/time';
+import { SetValues } from './set-values';
+import { useSetActions } from '@/app/hooks/use-set-actions';
 import { ConfirmModal } from '@/app/components/ui/confirm-modal';
 
 interface Props {
   set: Workout;
   index: number;
   measurementType?: string;
-  onUpdate: () => void;
   readOnly?: boolean;
 }
 
-export function SetRow({ set, index, measurementType, onUpdate, readOnly = false }: Props) {
-  const { weightUnits, distanceUnits, updateWorkout, deleteWorkout, addWorkout } = useWorkoutData();
+export function SetRow({ set, index, measurementType, readOnly = false }: Props) {
+  const { updateSet, deleteSet } = useSetActions();
   const [isEditing, setIsEditing] = useState(false);
   const [editedSet, setEditedSet] = useState(set);
-  const [saving, setSaving] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const handleSave = async () => {
-    setSaving(true);
-    
-    // Optimistically update cache
-    const backup = { ...set };
-    updateWorkout(editedSet.id, {
-      weight: editedSet.weight,
-      weight_unit: editedSet.weight_unit,
-      reps: editedSet.reps,
-      distance: editedSet.distance,
-      distance_unit: editedSet.distance_unit,
-      time: editedSet.time,
-      comment: editedSet.comment
-    });
-
-    try {
-      const { error } = await supabase
-        .from('workouts')
-        .update({
-          weight: editedSet.weight || null,
-          weight_unit: editedSet.weight_unit || null,
-          reps: editedSet.reps || null,
-          distance: editedSet.distance || null,
-          distance_unit: editedSet.distance_unit || null,
-          time: normalizeTimeForDb(editedSet.time, measurementType),
-          comment: editedSet.comment || null
-        })
-        .eq('id', editedSet.id);
-
-      if (error) throw error;
-
-      toast.success('Set updated');
-      setIsEditing(false);
-      onUpdate();
-    } catch (err) {
-      // Rollback on error
-      updateWorkout(backup.id, backup);
-      console.error('Error saving set:', err);
-      toast.error('Failed to save');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDelete = () => {
-    setShowDeleteConfirm(true);
-  };
-
-  const confirmDelete = async () => {
-    // Optimistically delete from cache
-    const backup = { ...set };
-    deleteWorkout(set.id);
-
-    try {
-      const { error } = await supabase
-        .from('workouts')
-        .delete()
-        .eq('id', set.id);
-
-      if (error) throw error;
-
-      toast.success('Set deleted');
-      onUpdate();
-    } catch (err) {
-      // Rollback on error
-      addWorkout(backup);
-      console.error('Error deleting set:', err);
-      toast.error('Failed to delete');
-    }
-  };
-
-  const handleCancel = () => {
+  const handleStartEdit = () => {
     setEditedSet(set);
+    setIsEditing(true);
+  };
+
+  const handleSave = () => {
     setIsEditing(false);
+    updateSet(set, editedSet, measurementType);
   };
 
   const deleteModal = (
@@ -107,7 +37,7 @@ export function SetRow({ set, index, measurementType, onUpdate, readOnly = false
       onOpenChange={setShowDeleteConfirm}
       title="Delete this set?"
       description="This action cannot be undone."
-      onConfirm={confirmDelete}
+      onConfirm={() => deleteSet(set)}
     />
   );
 
@@ -123,16 +53,13 @@ export function SetRow({ set, index, measurementType, onUpdate, readOnly = false
             <SetInputs
               set={editedSet}
               measurementType={measurementType}
-              weightUnits={weightUnits}
-              distanceUnits={distanceUnits}
-              onUpdate={(updates) => setEditedSet(prev => ({ ...prev, ...updates } as Workout))}
+              onUpdate={(updates) => setEditedSet(prev => ({ ...prev, ...updates }))}
             />
             <div className="flex gap-2 mb-1.5">
               <Button
                 variant="ghost"
-                onClick={handleCancel}
+                onClick={() => setIsEditing(false)}
                 className="p-2 h-auto text-text-primary0 hover:text-text-primary"
-                disabled={saving}
               >
                 <X size={16} />
               </Button>
@@ -140,9 +67,8 @@ export function SetRow({ set, index, measurementType, onUpdate, readOnly = false
                 variant="primary"
                 onClick={handleSave}
                 className="p-2 h-auto"
-                disabled={saving}
               >
-                {saving ? <SpinnerInline /> : <Save size={16} />}
+                <Save size={16} />
               </Button>
             </div>
           </div>
@@ -167,27 +93,12 @@ export function SetRow({ set, index, measurementType, onUpdate, readOnly = false
             ? ''
             : 'cursor-pointer hover:bg-bg-secondary'
         }`}
-        onClick={readOnly ? undefined : () => setIsEditing(true)}
+        onClick={readOnly ? undefined : handleStartEdit}
       >
         <SetNumberBadge number={index + 1} className="bg-bg-tertiary" />
         <div className="flex-1 flex items-center gap-4 text-sm min-w-0">
           <div className="flex gap-4">
-            {set.weight !== null && set.weight !== undefined && (
-              <span className="font-bold text-accent-secondary">
-                {set.weight} {set.weight_units?.name}
-              </span>
-            )}
-            {set.reps !== null && set.reps !== undefined && (
-              <span className="text-text-secondary">{set.reps} reps</span>
-            )}
-            {set.distance !== null && set.distance !== undefined && (
-              <span className="font-bold text-accent-secondary">
-                {set.distance} {set.distance_units?.name}
-              </span>
-            )}
-            {set.time && (
-              <span className="text-text-secondary">{set.time}</span>
-            )}
+            <SetValues set={set} />
           </div>
           {set.comment && (
             <div className="flex items-center gap-1.5 min-w-0 flex-1">
@@ -206,7 +117,7 @@ export function SetRow({ set, index, measurementType, onUpdate, readOnly = false
             variant="ghost"
             onClick={(e) => {
               e.stopPropagation();
-              handleDelete();
+              setShowDeleteConfirm(true);
             }}
             className="p-2 h-auto text-text-faint hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
           >

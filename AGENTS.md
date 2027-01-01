@@ -103,12 +103,10 @@ fitnotes/
 
 **4. Data Flow**
 ```
-User Action → Optimistic UI Update → Supabase Query → Success/Rollback
-                                                    ↓
-                                            Context Refetch
-                                                    ↓
-                                            UI Re-render
+User Action → Optimistic Cache Update → Supabase Query → Rollback on error
 ```
+- Never refetch after a mutation; the context cache is the source of truth
+- Set writes go through `useSetActions` (`app/hooks/use-set-actions.ts`)
 
 **5. Component Organization**
 - Small, focused components (prefer <150 lines)

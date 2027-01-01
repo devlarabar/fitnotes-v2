@@ -29,53 +29,23 @@ export interface Exercise {
   categories?: { name: string }
 }
 
-export interface Workout {
+export interface SetFields {
+  weight: number | null
+  weight_unit: number | null
+  reps: number | null
+  distance: number | null
+  distance_unit: number | null
+  time: string | null
+  comment: string | null
+}
+
+// Each row is one set
+export interface Workout extends SetFields {
   id: number
   date: string
   exercise: number
-  category: number
-  weight?: number
-  weight_unit?: number
-  reps?: number
-  distance?: number
-  distance_unit?: number
-  time?: string
-  comment?: string
-  is_pr?: boolean
-  exercises?: { name: string }
-  categories?: { name: string }
-  weight_units?: { name: string }
-  distance_units?: { name: string }
-  user_id?: number
-}
-
-export interface WorkoutData {
-  date: string
-  exercise: number
-  category: number
-  weight?: number | null
-  weight_unit?: number | null
-  reps?: number | null
-  distance?: number | null
-  distance_unit?: number | null
-  time?: string | null
-  comment?: string | null
-  is_pr?: boolean | null
-  user_id?: number | null
-}
-
-export interface GroupedWorkout {
-  exercise: {
-    id: number
-    name: string
-    category: string
-  }
-  sets: Workout[]
-}
-
-export interface DayWorkoutsProps {
-  date: string // Format: YYYY-MM-DD
-  title?: string
+  category: number | null
+  is_pr: boolean | null
 }
 
 export interface DayComment {

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { TrendingUp } from 'lucide-react';
-import { useWorkout } from '@/app/hooks/use-workout';
+import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { Category, Exercise } from '@/app/lib/schema';
 import { SectionHeader, Card } from './ui';
 import { ExerciseProgress } from './workout/exercise-progress';
 import { Analytics } from './workout/analytics';
 
 export function ProgressPage() {
-  const { categories, exercises, loading } = useWorkout();
+  const { categories, exercises, loading } = useWorkoutData();
   const [activeTab, setActiveTab] = useState<'progress' | 'analytics'>(
     'progress'
   );

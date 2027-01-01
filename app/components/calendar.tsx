@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Dumbbell } from 'lucide-react';
 import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { motion } from 'motion/react';
 import { Button, Card, SectionHeader } from './ui';
+import { formatIsoDate } from '@/app/lib/date';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = [
@@ -20,11 +21,7 @@ export default function Calendar({ onDateSelect }: Props) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const { workouts, loading } = useWorkoutData();
 
-  const getWorkoutDates = (): Set<string> => {
-    return new Set(workouts.map(w => w.date));
-  };
-
-  const workoutDates = getWorkoutDates();
+  const workoutDates = new Set(workouts.map(w => w.date));
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -79,20 +76,13 @@ export default function Calendar({ onDateSelect }: Props) {
     });
   }
 
-  const formatDate = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
   const isToday = (date: Date): boolean => {
     const today = new Date();
     return date.toDateString() === today.toDateString();
   };
 
   const hasWorkout = (date: Date): boolean => {
-    return workoutDates.has(formatDate(date));
+    return workoutDates.has(formatIsoDate(date));
   };
 
   const handleDateClick = (date: Date, isCurrentMonth: boolean) => {

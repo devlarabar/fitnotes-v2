@@ -1,39 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { WeightUnit, DistanceUnit } from '@/app/lib/schema';
+import React, { useState, useRef } from 'react';
+import { SetFields } from '@/app/lib/schema';
+import { formatIsoDate, parseIsoDate } from '@/app/lib/date';
+import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { Input } from './ui';
 import { Calendar, Dumbbell, Ruler } from 'lucide-react';
 
-interface LocalSet {
-  id: string | number;
-  weight?: number;
-  weight_unit?: number;
-  reps?: number;
-  distance?: number;
-  distance_unit?: number;
-  time?: string;
-  timestamp?: number;
-}
-
 interface Props {
-  set: LocalSet;
+  set: SetFields;
   date?: Date;
   onDateChange?: (date: Date) => void;
   measurementType?: string;
-  weightUnits: WeightUnit[];
-  distanceUnits: DistanceUnit[];
-  onUpdate: (updates: Partial<LocalSet>) => void;
+  onUpdate: (updates: Partial<SetFields>) => void;
 }
 
 const labelClass = "block text-[10px] font-black text-text-subtle uppercase tracking-tighter mb-1 px-1";
 const selectWrapClass = "flex items-center gap-2 bg-bg-primary border border-border-primary rounded-xl py-2 px-3 focus-within:border-accent-primary transition-all";
 const selectClass = "bg-transparent text-text-primary text-sm font-bold outline-none flex-1 cursor-pointer";
-
-function formatDateStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
 
 function DateInput({ date, onChange }: {
   date: Date;
@@ -46,12 +28,8 @@ function DateInput({ date, onChange }: {
         <Calendar size={14} className="text-text-subtle shrink-0" />
         <input
           type="date"
-          value={formatDateStr(date)}
-          onChange={(e) => {
-            const [y, m, d] = e.target.value
-              .split('-').map(Number);
-            onChange(new Date(y, m - 1, d));
-          }}
+          value={formatIsoDate(date)}
+          onChange={(e) => onChange(parseIsoDate(e.target.value))}
           className="bg-transparent text-text-primary text-sm font-bold outline-none flex-1 cursor-pointer"
         />
       </div>
@@ -71,26 +49,15 @@ function TimeInput({ value, onChange, label, className }: {
   };
 
   const [fields, setFields] = useState(() => parse(value));
-  const lastEmitted = useRef(value);
   const minsRef = useRef<HTMLInputElement>(null);
   const secsRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (value !== lastEmitted.current) {
-      setFields(parse(value));
-      lastEmitted.current = value;
-    }
-  }, [value]);
-
   const emit = (h: string, m: string, s: string) => {
     if (!h && !m && !s) {
-      lastEmitted.current = '';
       onChange('');
       return;
     }
-    const combined = `${(h || '0').padStart(2, '0')}:${m.padStart(2, '0')}:${s.padStart(2, '0')}`;
-    lastEmitted.current = combined;
-    onChange(combined);
+    onChange(`${(h || '0').padStart(2, '0')}:${m.padStart(2, '0')}:${s.padStart(2, '0')}`);
   };
 
   const handleChange = (field: 'h' | 'm' | 's', input: string) => {
@@ -169,9 +136,9 @@ function TimeInput({ value, onChange, label, className }: {
 }
 
 export function SetInputs({
-  set, date, onDateChange, measurementType,
-  weightUnits, distanceUnits, onUpdate
+  set, date, onDateChange, measurementType, onUpdate
 }: Props) {
+  const { weightUnits, distanceUnits } = useWorkoutData();
   const type = measurementType?.toLowerCase() || '';
 
   const dateCell = date && onDateChange ? (

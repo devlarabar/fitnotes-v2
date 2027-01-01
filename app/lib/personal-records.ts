@@ -5,7 +5,9 @@ import {
   paceUnitFor,
   toKilograms,
   toMetres,
+  unitName,
 } from './units';
+import { DistanceUnit, SetFields, WeightUnit, Workout } from './schema';
 import {
   DistanceStats,
   PRStats,
@@ -32,6 +34,19 @@ const isTimedDistance = (set: RecordedSet) =>
   metresOf(set) > 0 && secondsOf(set) > 0;
 const isSameWeight = (set: RecordedSet, kilograms: number) =>
   Math.abs(kilogramsOf(set) - kilograms) <= WEIGHT_MATCH_TOLERANCE_KG;
+
+export const toRecordedSet = (
+  set: SetFields,
+  weightUnits: WeightUnit[],
+  distanceUnits: DistanceUnit[]
+): RecordedSet => ({
+  weight: set.weight,
+  weightUnit: unitName(weightUnits, set.weight_unit),
+  reps: set.reps,
+  distance: set.distance,
+  distanceUnit: unitName(distanceUnits, set.distance_unit),
+  time: set.time,
+});
 
 function isWeightRecord(candidate: RecordedSet, previous: RecordedSet[]) {
   const candidateKg = kilogramsOf(candidate);
@@ -68,6 +83,26 @@ export function isPersonalRecord(
     return secondsOf(candidate) > Math.max(...previous.map(secondsOf));
   }
   return false;
+}
+
+// Sets arrive newest-first (cache order); reversed + stable date sort = logging order
+export function withPersonalRecords(
+  sets: Workout[],
+  weightUnits: WeightUnit[],
+  distanceUnits: DistanceUnit[]
+): Workout[] {
+  const chronological = [...sets]
+    .reverse()
+    .sort((first, second) => first.date.localeCompare(second.date));
+  const recorded = chronological.map(
+    set => toRecordedSet(set, weightUnits, distanceUnits)
+  );
+  const recordIds = new Set(chronological
+    .filter((_, index) =>
+      isPersonalRecord(recorded[index], recorded.slice(0, index)))
+    .map(set => set.id));
+
+  return sets.map(set => ({ ...set, is_pr: recordIds.has(set.id) }));
 }
 
 function getWeightStats(history: RecordedSet[]): WeightStats {

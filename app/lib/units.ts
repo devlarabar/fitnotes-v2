@@ -1,4 +1,5 @@
 import { PaceUnit } from './personal-records.types';
+import { DistanceUnit, WeightUnit } from './schema';
 
 const KILOGRAMS_PER_UNIT: Record<string, number> = {
   kg: 1,
@@ -22,6 +23,13 @@ const PACE_UNIT_BY_DISTANCE_UNIT: Record<string, PaceUnit> = {
 // Matches the tracker's default units (first row of each seeded unit table)
 export const DEFAULT_WEIGHT_UNIT = 'kg';
 export const DEFAULT_DISTANCE_UNIT = 'km';
+
+export function unitName(
+  units: (WeightUnit | DistanceUnit)[],
+  id: number | null
+): string | undefined {
+  return units.find(unit => unit.id === id)?.name;
+}
 
 export function toKilograms(weight: number, unitName: string): number {
   const factor = KILOGRAMS_PER_UNIT[unitName];
