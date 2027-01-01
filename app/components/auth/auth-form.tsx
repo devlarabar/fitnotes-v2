@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Button, Card, SpinnerInline } from '../ui';
-import { Textarea } from '../ui/form/textarea';
+import { Button, SpinnerInline } from '../ui';
+import { FormInput } from '../ui/form-input';
 
 interface Props {
   mode: 'signin' | 'signup';
@@ -9,10 +9,28 @@ interface Props {
   signupsEnabled?: boolean;
 }
 
+const COPY = {
+  signin: {
+    title: 'Welcome back',
+    subtitle: 'Sign in to track your workouts',
+    submit: 'Sign in',
+    pending: 'Signing in...',
+    toggle: "Don't have an account? Sign up",
+  },
+  signup: {
+    title: 'Get started',
+    subtitle: 'Create an account to start tracking',
+    submit: 'Sign up',
+    pending: 'Creating account...',
+    toggle: 'Already have an account? Sign in',
+  },
+};
+
 export function AuthForm({ mode, onSubmit, onToggleMode, signupsEnabled = true }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const copy = COPY[mode];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,72 +43,39 @@ export function AuthForm({ mode, onSubmit, onToggleMode, signupsEnabled = true }
   };
 
   return (
-    <Card className="p-8 max-w-md w-full">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-black text-text-primary mb-2">
-          {mode === 'signin' ? 'Welcome Back' : 'Get Started'}
-        </h1>
-        <p className="text-text-muted text-sm">
-          {mode === 'signin' 
-            ? 'Sign in to track your workouts' 
-            : 'Create an account to start tracking'
-          }
-        </p>
+    <div className="w-full">
+      <div className="mb-6 text-center">
+        <h1 className="text-2xl font-bold text-text-primary">{copy.title}</h1>
+        <p className="text-text-muted">{copy.subtitle}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-xs font-bold text-text-dim 
-            uppercase tracking-wider mb-2"
-          >
-            Email
-          </label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full bg-bg-tertiary border border-border-primary 
-              rounded-xl px-4 py-3 text-text-primary focus:border-accent-primary 
-              outline-none transition-all"
-            placeholder="you@example.com"
-          />
-        </div>
+        <FormInput
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          placeholder="you@example.com"
+        />
 
-        <div>
-          <label className="block text-xs font-bold text-text-dim 
-            uppercase tracking-wider mb-2"
-          >
-            Password
-          </label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={6}
-            className="w-full bg-bg-tertiary border border-border-primary 
-              rounded-xl px-4 py-3 text-text-primary focus:border-accent-primary 
-              outline-none transition-all"
-            placeholder="••••••••"
-          />
-        </div>
+        <FormInput
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          minLength={6}
+        />
 
         <Button
           type="submit"
-          variant="accent"
           size="lg"
           disabled={loading || (mode === 'signup' && !signupsEnabled)}
           className="w-full"
         >
-          {loading ? (
-            <>
-              <SpinnerInline />
-              {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
-            </>
-          ) : (
-            mode === 'signin' ? 'Sign In' : 'Sign Up'
-          )}
+          {loading && <SpinnerInline />}
+          {loading ? copy.pending : copy.submit}
         </Button>
       </form>
 
@@ -99,16 +84,12 @@ export function AuthForm({ mode, onSubmit, onToggleMode, signupsEnabled = true }
           <button
             type="button"
             onClick={onToggleMode}
-            className="text-sm text-text-muted hover:text-accent-secondary 
-              transition-colors hover:cursor-pointer"
+            className="text-sm text-text-muted hover:text-accent-primary transition-colors cursor-pointer"
           >
-            {mode === 'signin' 
-              ? "Don't have an account? Sign up" 
-              : 'Already have an account? Sign in'
-            }
+            {copy.toggle}
           </button>
         </div>
       )}
-    </Card>
+    </div>
   );
 }

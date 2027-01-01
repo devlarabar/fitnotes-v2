@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '../ui';
+import { PillGroup } from '../ui/pill-group';
 
 type TimeRange = '30d' | '90d' | '1y' | 'all';
 type ChartType = 'line' | 'bar';
@@ -11,12 +11,17 @@ interface Props {
   onChartTypeChange: (type: ChartType) => void;
 }
 
-const TIME_RANGE_LABELS: Record<TimeRange, string> = {
-  '30d': '30 Days',
-  '90d': '90 Days',
-  '1y': '1 Year',
-  'all': 'All Time'
-};
+const TIME_RANGE_OPTIONS: { value: TimeRange; label: string }[] = [
+  { value: '30d', label: '30d' },
+  { value: '90d', label: '90d' },
+  { value: '1y', label: '1y' },
+  { value: 'all', label: 'All' },
+];
+
+const CHART_TYPE_OPTIONS: { value: ChartType; label: string }[] = [
+  { value: 'line', label: 'Line' },
+  { value: 'bar', label: 'Bar' },
+];
 
 export function ProgressControls({
   timeRange,
@@ -26,34 +31,18 @@ export function ProgressControls({
 }: Props) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <div className="flex gap-2">
-        {(['30d', '90d', '1y', 'all'] as TimeRange[]).map((range) => (
-          <Button
-            key={range}
-            variant={timeRange === range ? 'primary' : 'ghost'}
-            size="sm"
-            onClick={() => onTimeRangeChange(range)}
-          >
-            {TIME_RANGE_LABELS[range]}
-          </Button>
-        ))}
-      </div>
-      <div className="flex gap-2">
-        <Button
-          variant={chartType === 'line' ? 'primary' : 'ghost'}
-          size="sm"
-          onClick={() => onChartTypeChange('line')}
-        >
-          Line
-        </Button>
-        <Button
-          variant={chartType === 'bar' ? 'primary' : 'ghost'}
-          size="sm"
-          onClick={() => onChartTypeChange('bar')}
-        >
-          Bar
-        </Button>
-      </div>
+      <PillGroup
+        label="Time range"
+        options={TIME_RANGE_OPTIONS}
+        selected={timeRange}
+        onChange={onTimeRangeChange}
+      />
+      <PillGroup
+        label="Chart type"
+        options={CHART_TYPE_OPTIONS}
+        selected={chartType}
+        onChange={onChartTypeChange}
+      />
     </div>
   );
 }

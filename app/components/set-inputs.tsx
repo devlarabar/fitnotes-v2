@@ -1,10 +1,16 @@
 import React, { useState, useRef } from 'react';
 import { DistanceUnit, SetFields, WeightUnit } from '@/app/lib/schema';
 import { formatIsoDate, parseIsoDate } from '@/app/lib/date';
-import { cn } from '@/app/lib/utils';
 import { useWorkoutData } from '@/app/contexts/workout-data-context';
-import { SetField, setFieldControlClassName } from './set-field';
-import { Calendar, Dumbbell, LucideIcon, Ruler } from 'lucide-react';
+import { FormInput } from './ui/form-input';
+import { FormSelect } from './ui/form-select';
+import {
+  SetField,
+  setNumberInputClassName,
+  setTimeBoxClassName,
+  setTimePartClassName,
+} from './set-field';
+import { UnitToggle } from './unit-toggle';
 
 interface Props {
   set: SetFields;
@@ -14,8 +20,8 @@ interface Props {
   onUpdate: (updates: Partial<SetFields>) => void;
 }
 
-interface UnitSelectProps {
-  icon: LucideIcon;
+interface UnitPickerProps {
+  asToggle: boolean;
   units: (WeightUnit | DistanceUnit)[];
   value: number | null;
   onChange: (unitId: number) => void;
@@ -27,24 +33,17 @@ interface TimeInputProps {
   className?: string;
 }
 
-const numberClassName = cn(setFieldControlClassName, 'text-center');
-const timePartClassName = cn(setFieldControlClassName, 'w-8 flex-none text-center');
-
-function UnitSelect({ icon, units, value, onChange }: UnitSelectProps) {
+function UnitPicker({ asToggle, units, value, onChange }: UnitPickerProps) {
+  if (asToggle) {
+    return <UnitToggle units={units} value={value} onChange={onChange} />;
+  }
   return (
-    <SetField label="Unit" icon={icon}>
-      <select
-        value={value ?? units[0]?.id}
-        onChange={e => onChange(parseInt(e.target.value))}
-        className={cn(setFieldControlClassName, 'cursor-pointer')}
-      >
-        {units.map(unit => (
-          <option key={unit.id} value={unit.id}>
-            {unit.name}
-          </option>
-        ))}
-      </select>
-    </SetField>
+    <FormSelect
+      label="Unit"
+      options={units}
+      value={value ?? units[0]?.id}
+      onChange={e => onChange(parseInt(e.target.value))}
+    />
   );
 }
 
@@ -94,37 +93,40 @@ function TimeInput({ value, onChange, className }: TimeInputProps) {
 
   return (
     <SetField label="Time" className={className}>
-      <span className="flex flex-1 items-center justify-center gap-1">
+      <span className={setTimeBoxClassName}>
         <input
           type="text"
           inputMode="numeric"
+          aria-label="Hours"
           value={fields.h}
-          placeholder="HH"
-          className={timePartClassName}
+          placeholder="00"
+          className={setTimePartClassName}
           onChange={e => handleChange('h', e.target.value)}
           onFocus={e => e.target.select()}
           onBlur={handleBlur}
         />
-        <span className="text-text-subtle font-bold">:</span>
+        <span className="text-2xl font-bold text-text-muted">:</span>
         <input
           ref={minsRef}
           type="text"
           inputMode="numeric"
+          aria-label="Minutes"
           value={fields.m}
-          placeholder="MM"
-          className={timePartClassName}
+          placeholder="00"
+          className={setTimePartClassName}
           onChange={e => handleChange('m', e.target.value)}
           onFocus={e => e.target.select()}
           onBlur={handleBlur}
         />
-        <span className="text-text-subtle font-bold">:</span>
+        <span className="text-2xl font-bold text-text-muted">:</span>
         <input
           ref={secsRef}
           type="text"
           inputMode="numeric"
+          aria-label="Seconds"
           value={fields.s}
-          placeholder="SS"
-          className={timePartClassName}
+          placeholder="00"
+          className={setTimePartClassName}
           onChange={e => handleChange('s', e.target.value)}
           onFocus={e => e.target.select()}
           onBlur={handleBlur}
@@ -139,42 +141,47 @@ export function SetInputs({
 }: Props) {
   const { weightUnits, distanceUnits } = useWorkoutData();
   const type = measurementType?.toLowerCase() || '';
+  const showDate = date && onDateChange;
 
-  const dateCell = date && onDateChange ? (
-    <SetField label="Date" icon={Calendar}>
-      <input
-        type="date"
-        value={formatIsoDate(date)}
-        onChange={(e) => onDateChange(parseIsoDate(e.target.value))}
-        className={cn(setFieldControlClassName, 'cursor-pointer')}
-      />
-    </SetField>
+  const dateCell = showDate ? (
+    <FormInput
+      label="Date"
+      type="date"
+      value={formatIsoDate(date)}
+      onChange={(e) => onDateChange(parseIsoDate(e.target.value))}
+      className="cursor-pointer"
+    />
   ) : null;
 
   // Distance (with time)
   if (type === 'distance') {
+    const unitPicker = (
+      <UnitPicker
+        asToggle={!showDate}
+        units={distanceUnits}
+        value={set.distance_unit}
+        onChange={distance_unit => onUpdate({ distance_unit })}
+      />
+    );
     return (
       <>
         {dateCell}
-        <UnitSelect
-          icon={Ruler}
-          units={distanceUnits}
-          value={set.distance_unit}
-          onChange={distance_unit => onUpdate({ distance_unit })}
-        />
+        {showDate && unitPicker}
         <SetField label="Distance">
           <input
             type="number"
             step="0.1"
+            inputMode="decimal"
             value={set.distance || ''}
             onChange={e => onUpdate({ distance: parseFloat(e.target.value) || 0 })}
-            className={numberClassName}
+            className={setNumberInputClassName}
           />
         </SetField>
         <TimeInput
           value={set.time || ''}
           onChange={time => onUpdate({ time })}
         />
+        {!showDate && unitPicker}
       </>
     );
   }
@@ -194,22 +201,25 @@ export function SetInputs({
   }
 
   // Reps (with weight)
+  const unitPicker = (
+    <UnitPicker
+      asToggle={!showDate}
+      units={weightUnits}
+      value={set.weight_unit}
+      onChange={weight_unit => onUpdate({ weight_unit })}
+    />
+  );
   return (
     <>
       {dateCell}
-      <UnitSelect
-        icon={Dumbbell}
-        units={weightUnits}
-        value={set.weight_unit}
-        onChange={weight_unit => onUpdate({ weight_unit })}
-      />
+      {showDate && unitPicker}
       <SetField label="Weight">
         <input
           type="number"
           inputMode="decimal"
           value={set.weight || ''}
           onChange={e => onUpdate({ weight: parseFloat(e.target.value) || 0 })}
-          className={numberClassName}
+          className={setNumberInputClassName}
         />
       </SetField>
       <SetField label="Reps">
@@ -218,9 +228,10 @@ export function SetInputs({
           inputMode="numeric"
           value={set.reps || ''}
           onChange={e => onUpdate({ reps: parseInt(e.target.value) || 0 })}
-          className={numberClassName}
+          className={setNumberInputClassName}
         />
       </SetField>
+      {!showDate && unitPicker}
     </>
   );
 }

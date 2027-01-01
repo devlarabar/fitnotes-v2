@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, Dumbbell } from 'lucide-react';
 import { useWorkoutData } from '@/app/contexts/workout-data-context';
-import { motion } from 'motion/react';
-import { Button, Card, SectionHeader } from './ui';
+import { cn, SectionHeader } from './ui';
+import { PeriodNavigation } from './ui/period-navigation';
+import { CenteredSpinner } from './ui/spinner';
+import { CalendarLegend } from './calendar-legend';
 import { formatIsoDate } from '@/app/lib/date';
+import { useCategoryColors } from '@/app/hooks/use-category-colors';
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'
@@ -20,8 +22,19 @@ interface Props {
 export default function Calendar({ onDateSelect }: Props) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const { workouts, loading } = useWorkoutData();
+  const categoryColors = useCategoryColors();
 
   const workoutDates = new Set(workouts.map(w => w.date));
+  const categoriesByDate = new Map<string, Set<number>>();
+  for (const workout of workouts) {
+    if (workout.category === null) continue;
+    const dayCategories = categoriesByDate.get(workout.date) ?? new Set<number>();
+    dayCategories.add(workout.category);
+    categoriesByDate.set(workout.date, dayCategories);
+  }
+  const categoriesOn = (date: Date) =>
+    [...(categoriesByDate.get(formatIsoDate(date)) ?? [])]
+      .sort((first, second) => first - second);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -91,84 +104,77 @@ export default function Calendar({ onDateSelect }: Props) {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <div className="w-12 h-12 border-4 border-accent-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
-    );
+    return <CenteredSpinner size="lg" />;
   }
 
+  const today = new Date();
+  const isCurrentMonthShown =
+    year === today.getFullYear() && month === today.getMonth();
+  const monthCategoryIds = new Set(
+    calendarDays
+      .filter(item => item.isCurrentMonth)
+      .flatMap(item => categoriesOn(item.date))
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionHeader
         title="Calendar"
         subtitle="Track your workout history"
       />
 
-      <Card className="p-6">
-        {/* Month Navigation */}
-        <div className="flex items-center justify-between mb-6">
-          <Button variant="ghost" onClick={goToPreviousMonth} className="p-2">
-            <ChevronLeft size={24} />
-          </Button>
+      <PeriodNavigation
+        title={`${MONTHS[month]} ${year}`}
+        onPrevious={goToPreviousMonth}
+        onNext={goToNextMonth}
+        onToday={isCurrentMonthShown ? undefined : goToToday}
+      />
 
-          <div className="text-center flex flex-col justify-center items-center">
-            <h2 className="text-2xl font-black text-text-primary">
-              {MONTHS[month]} {year}
-            </h2>
-            <Button
-              variant="ghost"
-              onClick={goToToday}
-              className="text-xs text-text-primary0 hover:text-accent-secondary mt-1 mx-auto"
-            >
-              Today
-            </Button>
+      <div className="grid grid-cols-7 gap-y-2">
+        {DAYS.map((day, index) => (
+          <div key={index} className="py-2 text-center text-sm text-text-muted">
+            {day}
           </div>
+        ))}
 
-          <Button variant="ghost" onClick={goToNextMonth} className="p-2">
-            <ChevronRight size={24} />
-          </Button>
-        </div>
+        {calendarDays.map((item, idx) => {
+          const workout = item.isCurrentMonth && hasWorkout(item.date);
+          const dayCategoryIds = workout ? categoriesOn(item.date) : [];
 
-        {/* Day Headers */}
-        <div className="grid grid-cols-7 gap-2 mb-2">
-          {DAYS.map(day => (
-            <div key={day} className="text-center text-xs font-black text-text-subtle uppercase tracking-wider py-2">
-              {day}
-            </div>
-          ))}
-        </div>
+          return (
+            <button
+              key={idx}
+              type="button"
+              disabled={!item.isCurrentMonth}
+              onClick={() => handleDateClick(item.date, item.isCurrentMonth)}
+              className={cn(
+                `mx-auto flex h-14 w-14 flex-col items-center justify-center gap-1
+                rounded-xl text-lg transition-colors enabled:cursor-pointer`,
+                {
+                  'text-text-faint': !item.isCurrentMonth,
+                  'text-text-muted enabled:hover:bg-bg-secondary':
+                    item.isCurrentMonth && !workout,
+                  'bg-accent-soft font-bold text-text-primary hover:opacity-80': workout,
+                  'outline-2 -outline-offset-2 outline-accent-primary':
+                    item.isCurrentMonth && isToday(item.date),
+                }
+              )}
+            >
+              {item.day}
+              <span className="flex min-h-1.5 max-w-10 flex-wrap justify-center gap-0.5">
+                {dayCategoryIds.map(categoryId => (
+                  <span
+                    key={categoryId}
+                    className={cn('h-1.5 w-1.5 rounded-full', categoryColors.get(categoryId))}
+                  />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-        {/* Calendar Grid */}
-        <div className="grid grid-cols-7 gap-2">
-          {calendarDays.map((item, idx) => {
-            const todayDate = isToday(item.date);
-            const workout = hasWorkout(item.date);
-
-            return (
-              <motion.button
-                key={idx}
-                onClick={() => handleDateClick(item.date, item.isCurrentMonth)}
-                className={`
-                  aspect-square rounded-xl p-2 text-sm font-bold transition-all relative
-                  hover:cursor-pointer
-                  ${!item.isCurrentMonth ? 'text-text-faint cursor-default' : 'text-text-secondary hover:bg-bg-tertiary'}
-                  ${todayDate && item.isCurrentMonth ? 'ring-2 ring-accent-primary' : ''}
-                  ${workout && item.isCurrentMonth ? 'bg-accent-primary/20 text-accent-secondary' : ''}
-                `}
-                whileTap={item.isCurrentMonth ? { scale: 0.95 } : {}}
-              >
-                <div className="flex flex-col items-center justify-center h-full">
-                  <span>{item.day}</span>
-                  {workout && item.isCurrentMonth && (
-                    <Dumbbell size={12} className="mt-1 opacity-70" />
-                  )}
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-      </Card>
+      <CalendarLegend categoryIds={monthCategoryIds} />
     </div>
   );
 }

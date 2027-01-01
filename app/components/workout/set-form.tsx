@@ -1,5 +1,4 @@
 import React from 'react';
-import { Save, X } from 'lucide-react';
 import { Button } from '../ui';
 import { Textarea } from '../ui/form/textarea';
 import { SetInputs } from '../set-inputs';
@@ -26,9 +25,9 @@ export function SetForm({
   onCancel
 }: Props) {
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
+    <div className="space-y-4">
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4">
           <SetInputs
             set={set}
             date={date}
@@ -42,25 +41,21 @@ export function SetForm({
           placeholder="Add a note (optional)"
           value={set.comment || ''}
           onChange={(e) => onUpdate({ comment: e.target.value })}
-          className="bg-bg-tertiary border-border-primary text-text-primary"
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-3">
         {onCancel && (
-          <Button variant="ghost" size="lg" onClick={onCancel}>
-            <X size={18} />
+          <Button variant="secondary" size="lg" onClick={onCancel}>
             Cancel
           </Button>
         )}
         <Button
-          variant="accent"
           size="lg"
           onClick={onSave}
           className={cn({ 'col-span-2': !onCancel })}
         >
-          <Save size={18} />
-          {onCancel ? 'Update' : 'Save Set'}
+          {onCancel ? 'Update' : 'Save set'}
         </Button>
       </div>
     </div>

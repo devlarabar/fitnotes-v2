@@ -23,19 +23,17 @@ export function ExerciseProgress({ exerciseId, measurementType }: Props) {
 
   if (!prStats) {
     return (
-      <div className="text-center py-10">
-        <p className="text-text-muted text-sm">No data to show progress</p>
-      </div>
+      <p className="py-10 text-center text-text-muted">No data to show progress</p>
     );
   }
 
   const chartData = getChartData(timeRange);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PRStatCard stats={prStats} />
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         <ProgressControls
           timeRange={timeRange}
           chartType={chartType}
@@ -46,9 +44,9 @@ export function ExerciseProgress({ exerciseId, measurementType }: Props) {
         {chartData.length > 0 ? (
           <ProgressChart data={chartData} chartType={chartType} />
         ) : (
-          <div className="text-center py-10 text-text-muted text-sm">
+          <p className="py-10 text-center text-text-muted">
             No data for selected time range
-          </div>
+          </p>
         )}
       </div>
     </div>

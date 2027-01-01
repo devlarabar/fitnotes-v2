@@ -44,20 +44,20 @@ export function ConfirmModal({
             {title}
           </Title>
           {description && (
-            <Description className="mt-2 text-sm text-text-muted">
+            <Description className="mt-2 text-base text-text-muted">
               {description}
             </Description>
           )}
-          <div className="mt-6 flex gap-3 justify-end">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             <Cancel asChild>
-              <Button variant="secondary" size="sm">
+              <Button variant="secondary" size="lg">
                 {cancelLabel}
               </Button>
             </Cancel>
             <Action asChild>
               <Button
                 variant={variant}
-                size="sm"
+                size="lg"
                 onClick={onConfirm}
               >
                 {confirmLabel}

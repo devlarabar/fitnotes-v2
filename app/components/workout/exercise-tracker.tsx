@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Exercise, SetFields, Workout } from '@/app/lib/schema';
-import { Card } from '@/app/components/ui';
+import { UnderlineTabs } from '@/app/components/ui/underline-tabs';
 import { TrackerHeader } from './tracker-header';
 import { SetForm } from './set-form';
 import { TodaySetsList } from './today-sets-list';
@@ -10,6 +10,14 @@ import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { useSetActions } from '@/app/hooks/use-set-actions';
 import { formatIsoDate } from '@/app/lib/date';
 import { ConfirmModal } from '@/app/components/ui/confirm-modal';
+
+type TrackerTab = 'sets' | 'history' | 'progress';
+
+const TRACKER_TABS: { id: TrackerTab; label: string }[] = [
+  { id: 'sets', label: 'Track set' },
+  { id: 'history', label: 'History' },
+  { id: 'progress', label: 'Progress' },
+];
 
 interface Props {
   exercise: Exercise;
@@ -26,7 +34,7 @@ export function ExerciseTracker({
 }: Props) {
   const { weightUnits, distanceUnits, workouts } = useWorkoutData();
   const { saveSet, updateSet, deleteSet } = useSetActions();
-  const [activeTab, setActiveTab] = useState<'sets' | 'history' | 'progress'>(
+  const [activeTab, setActiveTab] = useState<TrackerTab>(
     canWrite ? 'sets' : 'history'
   );
   const [setDate, setSetDate] = useState(date);
@@ -87,42 +95,16 @@ export function ExerciseTracker({
       />
       <TrackerHeader exercise={exercise} onBack={onBack} />
 
-      <Card className="p-0 overflow-hidden">
-        <div className="flex border-b border-border-primary">
-          {canWrite && (
-            <button
-              onClick={() => setActiveTab('sets')}
-              className={`flex-1 py-3 text-sm font-bold transition-colors ${activeTab === 'sets'
-                ? 'text-accent-secondary border-b-2 border-accent-primary'
-                : 'text-text-dim hover:text-text-secondary hover:cursor-pointer'
-                }`}
-            >
-              Track Set
-            </button>
-          )}
-          <button
-            onClick={() => setActiveTab('history')}
-            className={`flex-1 py-3 text-sm font-bold transition-colors ${activeTab === 'history'
-              ? 'text-accent-secondary border-b-2 border-accent-primary'
-              : 'text-text-dim hover:text-text-secondary hover:cursor-pointer'
-              }`}
-          >
-            History
-          </button>
-          <button
-            onClick={() => setActiveTab('progress')}
-            className={`flex-1 py-3 text-sm font-bold transition-colors ${activeTab === 'progress'
-              ? 'text-accent-secondary border-b-2 border-accent-primary'
-              : 'text-text-dim hover:text-text-secondary hover:cursor-pointer'
-              }`}
-          >
-            Progress
-          </button>
-        </div>
+      <div>
+        <UnderlineTabs
+          tabs={canWrite ? TRACKER_TABS : TRACKER_TABS.filter(tab => tab.id !== 'sets')}
+          active={activeTab}
+          onChange={setActiveTab}
+        />
 
-        <div className="p-6">
+        <div className="pt-5">
           {activeTab === 'sets' && (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <SetForm
                 key={editingSet?.id ?? 'new'}
                 set={currentSet}
@@ -150,7 +132,7 @@ export function ExerciseTracker({
             <ExerciseProgress exerciseId={exercise.id} measurementType={measurementType} />
           )}
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/app/lib/utils';
+import { fieldLabelClassName, fieldSurfaceClassName } from './field-styles';
 
 interface FormInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -8,34 +9,20 @@ interface FormInputProps
 
 export function FormInput({
   label,
-  id,
   className,
   ...props
 }: FormInputProps) {
   return (
-    <div>
-      <label
-        htmlFor={id}
-        className={`
-          block text-sm font-bold 
-          text-text-secondary mb-2
-        `}
-      >
-        {label}
-      </label>
+    <label className="block">
+      <span className={fieldLabelClassName}>{label}</span>
       <input
-        id={id}
         className={cn(
-          `
-            w-full px-4 py-3 rounded-xl bg-bg-tertiary 
-            border border-border-secondary text-text-primary 
-            placeholder:text-text-dim focus:outline-none 
-            focus:ring-2 focus:ring-accent-primary
-          `,
+          fieldSurfaceClassName,
+          'h-12 w-full px-4 text-base',
           className
         )}
         {...props}
       />
-    </div>
+    </label>
   );
 }

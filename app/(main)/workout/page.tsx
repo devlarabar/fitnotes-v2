@@ -6,12 +6,13 @@ import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { useUser } from '@/app/contexts/user-context';
 import { useTrainerAccess } from '@/app/hooks/use-trainer-access';
 import { formatIsoDate, parseIsoDate } from '@/app/lib/date';
-import { DayNavigation } from '@/app/components/workout/day-navigation';
+import { PeriodNavigation } from '@/app/components/ui/period-navigation';
 import { WorkoutDayView } from '@/app/components/workout-day-view';
 import { ExerciseTracker } from '@/app/components/workout/exercise-tracker';
 import { DayComment } from '@/app/components/day-comment';
 import { Plus } from 'lucide-react';
-import { Button, Card } from '@/app/components/ui';
+import { Button } from '@/app/components/ui';
+import { Switch } from '@/app/components/ui/switch';
 import { CenteredSpinner } from '@/app/components/ui/spinner';
 import { toast } from 'sonner';
 
@@ -21,6 +22,7 @@ function WorkoutPageContent() {
   const viewDateStr = searchParams.get('date') ?? formatIsoDate(new Date());
   const viewDate = parseIsoDate(viewDateStr);
   const exerciseIdParam = searchParams.get('exerciseId');
+  const openedFromPicker = searchParams.has('categoryId');
 
   const { user, trainee, hasTrainer } = useUser();
   const isTrainer = user?.role === 'trainer';
@@ -89,56 +91,32 @@ function WorkoutPageContent() {
         exercise={trackingExercise}
         date={viewDate}
         canWrite={canWrite}
-        onBack={() => showDay(viewDateStr)}
+        onBack={() => openedFromPicker ? router.back() : showDay(viewDateStr)}
       />
     );
   }
 
-  const isToday = viewDateStr === formatIsoDate(new Date());
-
   return (
-    <div className="space-y-6">
-      <DayNavigation
-        date={viewDate}
-        isToday={isToday}
+    <div className="space-y-5">
+      <PeriodNavigation
+        title={viewDate.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'short',
+          day: 'numeric'
+        })}
         onPrevious={() => shiftDay(-1)}
         onNext={() => shiftDay(1)}
-        onToday={() => showDay(formatIsoDate(new Date()))}
       />
 
-      {/* Trainer write access toggle — only shown to trainees who have a trainer */}
       {!isTrainer && hasTrainer && (
-        <div className={`flex items-center justify-between px-5 py-4
-          bg-bg-secondary rounded-2xl border border-border-secondary`}
-        >
-          <div>
-            <p className="text-sm font-bold text-text-primary">
-              Trainer write access
-            </p>
-            <p className="text-xs text-text-muted mt-0.5">
-              Allow your trainer to edit this day
-            </p>
-          </div>
-          <button
-            onClick={handleToggleTrainerAccess}
+        <div className="flex items-center justify-between">
+          <span className="text-base text-text-muted">Trainer write access</span>
+          <Switch
+            label="Trainer write access"
+            checked={trainerAccess.hasAccess}
+            onChange={handleToggleTrainerAccess}
             disabled={trainerAccess.loading || trainerAccess.toggling}
-            aria-checked={trainerAccess.hasAccess}
-            role="switch"
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center
-              rounded-full transition-colors focus:outline-none
-              disabled:opacity-50 ${
-              trainerAccess.hasAccess
-                ? 'bg-accent-primary'
-                : 'bg-bg-tertiary border border-border-primary'
-            }`}
-          >
-            <span
-              className={`inline-block h-4 w-4 rounded-full bg-white
-                shadow transition-transform duration-200 ${
-                trainerAccess.hasAccess ? 'translate-x-6' : 'translate-x-1'
-              }`}
-            />
-          </button>
+          />
         </div>
       )}
 
@@ -156,27 +134,22 @@ function WorkoutPageContent() {
           readOnly={!canWrite}
         />
       ) : (
-        <Card className={`py-20 flex flex-col items-center justify-center
-          text-center border-dashed border-2 bg-transparent`}>
-          <p className="text-text-muted max-w-50">
-            No workouts recorded for this day
-          </p>
-          {canWrite && (
-            <Button variant="secondary" onClick={handleOpenSelector} className="mt-6">
-              Browse Exercises
-            </Button>
-          )}
-        </Card>
+        <div className={`flex h-52 items-center justify-center rounded-2xl
+          border-2 border-dashed border-border-primary text-text-muted`}>
+          No workouts recorded for this day
+        </div>
       )}
 
-      {hasWorkoutsForDay && canWrite && (
-        <div className="flex justify-center">
+      {canWrite && (
+        <div className={`pointer-events-none fixed inset-x-0 bottom-24 z-30 flex
+          justify-center md:bottom-8 md:pl-64`}>
           <Button
-            variant="primary"
+            size="lg"
             onClick={handleOpenSelector}
-            className="w-14 h-14 rounded-full"
+            className="pointer-events-auto rounded-full px-7 shadow-lg shadow-accent-primary/25"
           >
-            <Plus size={24} />
+            <Plus size={20} />
+            Add workout
           </Button>
         </div>
       )}

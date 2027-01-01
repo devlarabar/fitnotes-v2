@@ -204,7 +204,11 @@ See `app/lib/schema.ts` for TypeScript types representing the database schema.
 
 ### Color Palette
 
-See `theme.css` for full color definitions for light and dark mode.
+All colors are semantic tokens in `app/globals.css`: dark values in `@theme`,
+light overrides in `:root:not(.dark)`. Never use Tailwind palette colors
+(`bg-white`, `text-red-500`) or raw hex in components; add a token instead.
+Recharts and other inline styles read the same tokens via
+`var(--color-*)`.
 
 ### Usage
 ```tsx

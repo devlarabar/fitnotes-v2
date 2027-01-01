@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { Trophy, MessageSquare } from 'lucide-react';
-import { Workout } from '@/app/lib/schema';
-import { SetNumberBadge } from '../ui';
+import { Exercise, Workout } from '@/app/lib/schema';
 import { Modal } from '../ui/modal';
 import { SetForm } from './set-form';
-import { SetValues } from './set-values';
+import { SetSummary } from './set-summary';
 import { DeleteSetButton } from './delete-set-button';
 import { useSetActions } from '@/app/hooks/use-set-actions';
 import { ConfirmModal } from '@/app/components/ui/confirm-modal';
@@ -12,15 +10,16 @@ import { ConfirmModal } from '@/app/components/ui/confirm-modal';
 interface Props {
   set: Workout;
   index: number;
-  measurementType?: string;
+  exercise: Exercise;
   readOnly?: boolean;
 }
 
-export function SetRow({ set, index, measurementType, readOnly = false }: Props) {
+export function SetRow({ set, index, exercise, readOnly = false }: Props) {
   const { updateSet, deleteSet } = useSetActions();
   const [isEditing, setIsEditing] = useState(false);
   const [editedSet, setEditedSet] = useState(set);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const measurementType = exercise.measurement_type?.name;
 
   const handleStartEdit = () => {
     setEditedSet(set);
@@ -50,7 +49,8 @@ export function SetRow({ set, index, measurementType, readOnly = false }: Props)
         open={isEditing}
         onOpenChange={setIsEditing}
         title={`Edit set ${index + 1}`}
-        headerAction={<DeleteSetButton onClick={handleDelete} />}
+        description={exercise.name}
+        headerAction={<DeleteSetButton danger onClick={handleDelete} />}
       >
         <SetForm
           set={editedSet}
@@ -60,31 +60,16 @@ export function SetRow({ set, index, measurementType, readOnly = false }: Props)
           onCancel={() => setIsEditing(false)}
         />
       </Modal>
-      <div className="flex items-center gap-3 p-2 bg-bg-secondary/50 rounded-xl">
+      <div className={`group -mx-2 flex items-center gap-1 rounded-xl px-2
+        transition-colors pointer-fine:hover:bg-bg-secondary`}>
         <button
           type="button"
           disabled={readOnly}
           onClick={handleStartEdit}
-          className={`flex-1 flex items-center gap-3 min-w-0 text-left rounded-lg
+          className={`flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left
             enabled:cursor-pointer`}
         >
-          <SetNumberBadge number={index + 1} className="bg-bg-tertiary" />
-          <div className="flex-1 flex items-center gap-4 text-sm min-w-0">
-            <div className="flex gap-4">
-              <SetValues set={set} />
-            </div>
-            {set.comment && (
-              <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                <MessageSquare size={12} className="text-text-subtle shrink-0" />
-                <span className="text-xs text-text-primary0 truncate">
-                  {set.comment}
-                </span>
-              </div>
-            )}
-          </div>
-          {set.is_pr && (
-            <Trophy size={16} className="text-yellow-500 shrink-0" />
-          )}
+          <SetSummary set={set} index={index} />
         </button>
         {!readOnly && (
           <DeleteSetButton

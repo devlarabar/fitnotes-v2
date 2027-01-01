@@ -5,10 +5,10 @@ import {
   Dumbbell,
   Calendar,
   TrendingUp,
-  Settings,
+  SlidersHorizontal,
   Sun,
-  Moon,
-  Code
+  Code,
+  BicepsFlexed
 } from 'lucide-react';
 import { cn } from '@/app/lib/utils';
 import { TabType } from '../lib/tabs';
@@ -33,10 +33,13 @@ const BASE_NAV_ITEMS: NavItem[] = [
   { id: 'workout', label: 'Workout', icon: Dumbbell },
   { id: 'history', label: 'Calendar', icon: Calendar },
   { id: 'progress', label: 'Progress', icon: TrendingUp },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
 ];
 
 const DEV_NAV_ITEM: NavItem = { id: 'dev', label: 'Dev', icon: Code };
+
+const sidebarItemClassName = `flex items-center gap-3 px-4 py-3 rounded-xl
+  text-lg font-medium transition-colors cursor-pointer`;
 
 export function Sidebar({ activeTab, setActiveTab }: Props) {
   const { theme, toggleTheme } = useTheme();
@@ -49,80 +52,53 @@ export function Sidebar({ activeTab, setActiveTab }: Props) {
   return (
     <nav
       className={`
-        hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 
-        bg-bg-primary border-r border-border-secondary p-8 z-40
+        hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0
+        bg-bg-primary border-r border-border-primary px-3 py-6 z-40
       `}
     >
-      <div className="flex items-center gap-4 mb-12">
-        <div
-          className={`
-            w-12 h-12 rounded-2xl bg-linear-to-br 
-            from-accent-primary to-accent-pink 
-            flex items-center justify-center 
-            text-white font-black text-2xl 
-            shadow-lg shadow-accent-primary/30
-          `}
-        >
-          F
-        </div>
+      <button
+        type="button"
+        onClick={() => setActiveTab('workout')}
+        className="mb-8 flex items-center gap-3 px-3 cursor-pointer"
+      >
         <span
           className={`
-            text-2xl font-black bg-clip-text text-transparent 
-            bg-linear-to-r from-text-primary to-text-dim 
-            tracking-tight hover:cursor-pointer
+            flex h-10 w-10 items-center justify-center rounded-xl
+            bg-accent-primary text-on-accent
           `}
-          onClick={() => setActiveTab('workout')}
         >
-          FitNotes
+          <BicepsFlexed size={22} />
         </span>
-      </div>
+        <span className="text-2xl font-bold text-text-primary">FitNotes</span>
+      </button>
 
-      <div className="flex flex-col gap-2 flex-1">
+      <div className="flex flex-col gap-1 flex-1">
         {navItems.map((item) => (
           <button
             key={item.id}
             onClick={() => setActiveTab(item.id)}
-            className={cn(
-              `
-                flex items-center gap-4 px-6 py-4 rounded-2xl 
-                transition-all duration-300 font-bold 
-                hover:cursor-pointer
-              `,
-              activeTab === item.id
-                ? `
-                  text-accent-secondary bg-accent-secondary/10 
-                  shadow-[inset_0_0_20px_rgba(139,92,246,0.05)]
-                `
-                : `
-                  text-text-dim hover:text-text-secondary 
-                  hover:bg-bg-secondary
-                `
-            )}
+            aria-current={activeTab === item.id ? 'page' : undefined}
+            className={cn(sidebarItemClassName, {
+              'bg-accent-soft text-accent-primary': activeTab === item.id,
+              'text-text-muted hover:bg-bg-secondary hover:text-text-primary':
+                activeTab !== item.id,
+            })}
           >
-            <item.icon
-              size={20}
-              className={cn(
-                activeTab === item.id &&
-                "drop-shadow-[0_0_8px_rgba(139,92,246,0.5)]"
-              )}
-            />
+            <item.icon size={20} />
             {item.label}
           </button>
         ))}
       </div>
 
-      {/* Theme Toggle */}
       <button
         onClick={toggleTheme}
-        className={`
-          flex items-center gap-4 px-6 py-4 rounded-2xl 
-          transition-all duration-300 font-bold 
-          hover:cursor-pointer text-text-dim 
-          hover:text-text-secondary hover:bg-bg-secondary mt-4
-        `}
+        className={cn(
+          sidebarItemClassName,
+          'text-text-muted hover:bg-bg-secondary hover:text-text-primary'
+        )}
       >
-        {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-        {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+        <Sun size={20} />
+        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
       </button>
     </nav>
   );
@@ -138,38 +114,27 @@ export function MobileNav({ activeTab, setActiveTab }: Props) {
   return (
     <nav
       className={`
-        fixed bottom-0 left-0 right-0 bg-bg-primary/80 
-        backdrop-blur-xl border-t border-border-secondary 
-        flex justify-around items-center px-4 py-3 
-        md:hidden z-40 pb-safe
+        fixed bottom-0 left-0 right-0 bg-bg-primary border-t border-border-primary
+        flex justify-around items-center px-2 py-2
+        md:hidden z-40
       `}
     >
       {navItems.map((item) => (
         <button
           key={item.id}
           onClick={() => setActiveTab(item.id)}
+          aria-current={activeTab === item.id ? 'page' : undefined}
           className={cn(
-            `
-              flex flex-col items-center gap-1 p-2 
-              rounded-2xl flex-1 transition-all duration-300 
-              hover:cursor-pointer hover:text-accent-primary
-            `,
-            activeTab === item.id
-              ? "text-accent-secondary"
-              : "text-text-subtle"
+            `flex flex-1 flex-col items-center gap-1 py-1.5 text-xs font-medium
+            transition-colors cursor-pointer touch-manipulation select-none`,
+            {
+              'text-accent-primary': activeTab === item.id,
+              'text-text-muted': activeTab !== item.id,
+            }
           )}
         >
-          <item.icon
-            size={22}
-            className={cn(activeTab === item.id && "scale-110")}
-          />
-          <span
-            className={`
-              text-[9px] font-black uppercase tracking-widest
-            `}
-          >
-            {item.label}
-          </span>
+          <item.icon size={22} />
+          {item.label}
         </button>
       ))}
     </nav>

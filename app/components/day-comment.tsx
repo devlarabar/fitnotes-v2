@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { MessageSquare, Save, X } from 'lucide-react';
-import { Button, Card } from './ui';
-import { Textarea } from './ui/form/textarea';
+import { MessageSquare } from 'lucide-react';
 import { supabase } from '@/app/lib/supabase';
 import { toast } from 'sonner';
 import { DayComment as DayCommentType } from '@/app/lib/schema';
@@ -14,27 +12,30 @@ interface Props {
   readOnly?: boolean;
 }
 
+// Safari lacks `field-sizing: content`, so grow the textarea to fit manually
+const fitToContent = (textarea: HTMLTextAreaElement | null) => {
+  if (!textarea) return;
+  textarea.style.height = 'auto';
+  textarea.style.height = `${textarea.scrollHeight}px`;
+};
+
 export function DayComment({ date, initialComment, readOnly = false }: Props) {
   const { effectiveUserId } = useUser();
   const { setComment, removeComment } = useWorkoutData();
-  const [isEditing, setIsEditing] = useState(false);
-  const [editValue, setEditValue] = useState('');
+  const savedText = initialComment?.comment ?? '';
+  const [value, setValue] = useState(savedText);
 
   const restore = (message: string, error: unknown) => {
     if (initialComment) setComment(initialComment);
     else removeComment(date);
+    setValue(savedText);
     console.error(message, error);
     toast.error(message);
   };
 
-  const handleStartEdit = () => {
-    setEditValue(initialComment?.comment || '');
-    setIsEditing(true);
-  };
-
-  const handleSave = async () => {
-    setIsEditing(false);
-    const comment = editValue.trim();
+  const handleBlur = async () => {
+    const comment = value.trim();
+    if (comment === savedText) return;
 
     if (!effectiveUserId) {
       toast.error('Sign in again to save notes');
@@ -42,7 +43,6 @@ export function DayComment({ date, initialComment, readOnly = false }: Props) {
     }
 
     if (!comment) {
-      if (!initialComment) return;
       removeComment(date);
       const { error } = await supabase
         .from('comments')
@@ -67,69 +67,23 @@ export function DayComment({ date, initialComment, readOnly = false }: Props) {
   };
 
   return (
-    <Card className={`transition-all ${isEditing ? 'h-auto' : 'h-24 overflow-hidden'}`}>
-      <div className={`p-0 h-full ${!isEditing ? 'overflow-y-auto' : ''}`}>
-        {isEditing ? (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-text-secondary">
-              <MessageSquare size={16} />
-              Day Note
-            </div>
-            <Textarea
-              placeholder="Add a note for this day..."
-              value={editValue}
-              onChange={(e) => setEditValue(e.target.value)}
-              className={`bg-bg-tertiary border-border-primary text-text-primary 
-                resize-none`}
-              autoFocus
-            />
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => setIsEditing(false)}
-                className="flex-1"
-              >
-                <X size={16} />
-                Cancel
-              </Button>
-              <Button
-                variant="accent"
-                onClick={handleSave}
-                className="flex-1"
-              >
-                <Save size={16} />
-                Save
-              </Button>
-            </div>
-          </div>
-        ) : initialComment ? (
-          <div
-            className={`flex items-start gap-3 h-full ${
-              readOnly ? '' : 'cursor-pointer'
-            }`}
-            onClick={readOnly ? undefined : handleStartEdit}
-          >
-            <MessageSquare size={16} className="text-text-dim mt-0.5 shrink-0" />
-            <p className="flex-1 text-sm text-text-secondary italic">
-              {initialComment.comment}
-            </p>
-          </div>
-        ) : readOnly ? (
-          <div className="w-full h-full flex items-center justify-center gap-2 text-text-faint">
-            <MessageSquare size={16} />
-            <span className="text-sm">No day note</span>
-          </div>
-        ) : (
-          <button
-            onClick={handleStartEdit}
-            className={`w-full h-full flex items-center justify-center
-              gap-2 text-text-dim hover:text-text-secondary transition-colors`}
-          >
-            <MessageSquare size={16} />
-            <span className="text-sm hover:cursor-pointer">Add day note</span>
-          </button>
-        )}
-      </div>
-    </Card>
+    <label className="flex items-start gap-3 border-b border-border-primary pb-4">
+      <MessageSquare size={18} className="mt-0.5 shrink-0 text-text-primary" />
+      <textarea
+        ref={fitToContent}
+        rows={1}
+        aria-label="Day note"
+        value={value}
+        readOnly={readOnly}
+        placeholder={readOnly ? 'No day note' : 'Add day note'}
+        onChange={(e) => {
+          setValue(e.target.value);
+          fitToContent(e.target);
+        }}
+        onBlur={handleBlur}
+        className={`min-w-0 flex-1 resize-none overflow-hidden bg-transparent
+          text-base text-text-primary outline-none placeholder:text-text-muted`}
+      />
+    </label>
   );
 }

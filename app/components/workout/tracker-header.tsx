@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Exercise } from '@/app/lib/schema';
 import { Button, Badge } from '../ui';
+import { PageHeader } from '../ui/page-header';
 
 interface Props {
   exercise: Exercise;
@@ -12,19 +13,19 @@ export function TrackerHeader({ exercise, onBack }: Props) {
   const measurementType = exercise.measurement_type?.name;
 
   return (
-    <div className="flex items-center gap-4">
-      <Button variant="ghost" onClick={onBack} className="p-2">
-        <ArrowLeft size={24} />
-      </Button>
-      <div className="flex-1">
-        <h1 className="text-2xl font-black text-text-primary">{exercise.name}</h1>
-        <div className="flex gap-2 mt-1">
-          <Badge variant="outline">{exercise.categories?.name}</Badge>
-          {measurementType && (
-            <Badge variant="vivid">{measurementType}</Badge>
-          )}
+    <PageHeader
+      title={exercise.name}
+      subtitle={
+        <div className="mt-0.5 flex gap-2">
+          <Badge>{exercise.categories?.name}</Badge>
+          {measurementType && <Badge variant="vivid">{measurementType}</Badge>}
         </div>
-      </div>
-    </div>
+      }
+      leading={
+        <Button variant="ghost" size="icon" aria-label="Back" onClick={onBack}>
+          <ArrowLeft size={22} />
+        </Button>
+      }
+    />
   );
 }

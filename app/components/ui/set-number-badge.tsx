@@ -7,14 +7,13 @@ interface SetNumberBadgeProps {
 
 export function SetNumberBadge({ number, className }: SetNumberBadgeProps) {
   return (
-    <div
+    <span
       className={cn(
-        `w-6 h-6 rounded-lg bg-bg-tertiary flex items-center justify-center 
-        text-xs font-bold text-text-dim`,
+        'w-5 shrink-0 text-center text-sm font-medium text-text-muted tabular-nums',
         className
       )}
     >
       {number}
-    </div>
+    </span>
   );
 }

@@ -58,10 +58,9 @@ fitnotes/
 │   ├── components/     # React components
 │   ├── hooks/          # Custom React hooks
 │   ├── lib/            # Utility functions
-│   ├── globals.css     # Global styles
+│   ├── globals.css     # Global styles and color tokens
 │   ├── layout.tsx      # Root layout
 │   └── page.tsx        # Home page
-├── styles/             # Legacy styles (can be removed)
 └── public/             # Static assets
 ```
 

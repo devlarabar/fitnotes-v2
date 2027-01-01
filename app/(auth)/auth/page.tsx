@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { AuthForm } from '@/app/components/auth/auth-form';
 import { signIn, signUp, getSettings } from '@/app/lib/auth';
 import { toast } from 'sonner';
-import { Dumbbell } from 'lucide-react';
 import { CenteredSpinner } from '@/app/components/ui/spinner';
 
 export default function AuthPage() {
@@ -47,18 +46,7 @@ export default function AuthPage() {
     <div className="min-h-screen bg-bg-primary flex items-center 
       justify-center px-6"
     >
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <div className="w-20 h-20 rounded-3xl bg-linear-to-br 
-            from-violet-600 to-pink-600 flex items-center justify-center 
-            mx-auto mb-4 shadow-xl shadow-accent-primary/30"
-          >
-            <Dumbbell size={32} className="text-white" />
-          </div>
-          <h1 className="text-4xl font-black text-text-primary mb-2">FitNotes</h1>
-          <p className="text-text-muted">Track your fitness journey</p>
-        </div>
-
+      <div className="w-full max-w-sm">
         {loading ? (
           <CenteredSpinner />
         ) : (
@@ -70,11 +58,9 @@ export default function AuthPage() {
               signupsEnabled={signupsEnabled}
             />
             {!signupsEnabled && mode === 'signup' && (
-              <div className="text-center mt-4 p-4 bg-bg-secondary border border-border-primary rounded-xl">
-                <p className="text-text-muted text-sm">
-                  Signups are currently disabled. Please contact the administrator.
-                </p>
-              </div>
+              <p className="mt-4 rounded-xl bg-bg-secondary p-4 text-center text-sm text-text-muted">
+                Signups are currently disabled. Please contact the administrator.
+              </p>
             )}
           </>
         )}
