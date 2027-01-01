@@ -7,7 +7,7 @@ A modern workout tracking app built with Next.js, Tailwind CSS, and Supabase.
 ### 1. Install Dependencies
 
 ```bash
-npm install
+pnpm install
 ```
 
 ### 2. Set Up Supabase
@@ -31,8 +31,11 @@ Then edit `.env.local` with your Supabase URL and anon key.
 ### 4. Run the Development Server
 
 ```bash
-npm run dev
+pnpm dev:local
 ```
+
+This starts local Supabase (needs Docker running) and the Next.js dev
+server. Use `pnpm dev` to skip Supabase.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the app.
 

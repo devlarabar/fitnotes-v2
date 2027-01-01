@@ -59,7 +59,7 @@
 
 4. **Start your app:**
    ```bash
-   npm run dev
+   pnpm dev
    ```
 
 ## Adding Your Own Seed Data

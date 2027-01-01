@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '@/app/lib/supabase';
-import { Workout } from '@/app/lib/schema';
-import { useUser } from '@/app/contexts/user-context';
+import { useWorkoutData } from '@/app/contexts/workout-data-context';
 import { timeToSeconds } from '@/app/lib/time';
+import { parseIsoDate } from '@/app/lib/date';
+import {
+  getPersonalRecordStats,
+  toRecordedSet,
+} from '@/app/lib/personal-records';
 
 type TimeRange = '30d' | '90d' | '1y' | 'all';
 
@@ -10,119 +12,13 @@ export function useExerciseProgress(
   exerciseId: number,
   measurementType?: string
 ) {
-  const { effectiveUserId } = useUser();
-  const [history, setHistory] = useState<Workout[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (effectiveUserId) {
-      fetchHistory();
-    }
-  }, [exerciseId, effectiveUserId]);
-
-  const fetchHistory = async () => {
-    try {
-      if (!effectiveUserId) {
-        setLoading(false);
-        return;
-      }
-
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('workouts')
-        .select(`
-          id,
-          date,
-          weight,
-          reps,
-          distance,
-          time,
-          is_pr,
-          weight_units(name),
-          distance_units(name)
-        `)
-        .eq('exercise', exerciseId)
-        .eq('user_id', effectiveUserId)
-        .order('date', { ascending: true });
-
-      if (error) throw error;
-
-      const workouts = (data || []).map((item: any) => ({
-        id: item.id,
-        date: item.date,
-        exercise: exerciseId,
-        category: 0,
-        weight: item.weight,
-        reps: item.reps,
-        distance: item.distance,
-        time: item.time,
-        is_pr: item.is_pr,
-        weight_units: item.weight_units 
-          ? { name: item.weight_units.name } 
-          : undefined,
-        distance_units: item.distance_units 
-          ? { name: item.distance_units.name } 
-          : undefined
-      }));
-
-      setHistory(workouts);
-    } catch (err) {
-      console.error('Error fetching history:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getPRStats = () => {
-    if (history.length === 0) return null;
-
-    if (measurementType !== 'distance' && measurementType !== 'time') {
-      const maxWeight = Math.max(...history.map(s => s.weight || 0));
-      const setsAtMaxWeight = history.filter(s => s.weight === maxWeight);
-      const bestSet = setsAtMaxWeight.reduce((best, current) => {
-        return (current.reps || 0) > (best.reps || 0) ? current : best;
-      }, setsAtMaxWeight[0]);
-
-      return {
-        type: 'weight' as const,
-        maxWeight,
-        bestReps: bestSet?.reps || 0,
-        unit: bestSet?.weight_units?.name || 'kg'
-      };
-    }
-
-    if (measurementType === 'distance') {
-      const maxDistance = Math.max(...history.map(s => s.distance || 0));
-      const setsAtMaxDistance = history.filter(
-        s => s.distance === maxDistance && s.time
-      );
-      const bestSet = setsAtMaxDistance.reduce((best, current) => {
-        const bestTime = timeToSeconds(best.time!);
-        const currentTime = timeToSeconds(current.time!);
-        return currentTime < bestTime ? current : best;
-      }, setsAtMaxDistance[0]);
-
-      return {
-        type: 'distance' as const,
-        maxDistance,
-        bestTime: bestSet?.time ? timeToSeconds(bestSet.time) : 0,
-        unit: bestSet?.distance_units?.name || 'km'
-      };
-    }
-
-    if (measurementType === 'time') {
-      const maxTime = Math.max(
-        ...history.filter(s => s.time).map(s => timeToSeconds(s.time!))
-      );
-
-      return {
-        type: 'time' as const,
-        maxTime
-      };
-    }
-
-    return null;
-  };
+  const { workouts, weightUnits, distanceUnits } = useWorkoutData();
+  const history = workouts
+    .filter(set => set.exercise === exerciseId)
+    .sort((first, second) => first.date.localeCompare(second.date));
+  const recordedSets = history.map(
+    set => toRecordedSet(set, weightUnits, distanceUnits)
+  );
 
   const getFilteredData = (timeRange: TimeRange) => {
     const now = new Date();
@@ -142,7 +38,7 @@ export function useExerciseProgress(
         return history;
     }
 
-    return history.filter(w => new Date(w.date) >= cutoffDate);
+    return history.filter(w => parseIsoDate(w.date) >= cutoffDate);
   };
 
   const getChartData = (timeRange: TimeRange) => {
@@ -170,7 +66,7 @@ export function useExerciseProgress(
     }, [] as { date: string; value: number }[]);
 
     return grouped.map(d => ({
-      date: new Date(d.date).toLocaleDateString('en-US', {
+      date: parseIsoDate(d.date).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric'
       }),
@@ -179,8 +75,7 @@ export function useExerciseProgress(
   };
 
   return {
-    loading,
-    prStats: getPRStats(),
+    prStats: getPersonalRecordStats(recordedSets, measurementType),
     getChartData
   };
 }

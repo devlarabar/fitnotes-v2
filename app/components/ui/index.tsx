@@ -77,19 +77,6 @@ export const Badge = ({ children, variant = 'default' }: { children: React.React
   );
 };
 
-export const Input = ({ label, className, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label?: string }) => (
-  <div className="flex-1">
-    {label && <label className="block text-[10px] font-black text-text-subtle uppercase tracking-tighter mb-1 px-1">{label}</label>}
-    <input
-      className={cn(
-        "w-full bg-bg-primary border border-border-primary rounded-xl py-2 px-3 text-text-primary focus:border-accent-primary outline-none transition-all text-center font-bold placeholder:text-text-faint",
-        className
-      )}
-      {...props}
-    />
-  </div>
-);
-
 export const SectionHeader = ({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) => (
   <div className="mb-8 flex items-start justify-between">
     <div>

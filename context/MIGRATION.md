@@ -52,14 +52,14 @@
 
 ```bash
 # Development
-npm run dev
+pnpm dev
 
 # Production build
-npm run build
-npm start
+pnpm build
+pnpm start
 
 # Linting
-npm run lint
+pnpm lint
 ```
 
 ## Known Warnings

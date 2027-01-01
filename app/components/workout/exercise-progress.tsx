@@ -3,7 +3,6 @@ import { PRStatCard } from './pr-stat-card';
 import { ProgressControls } from './progress-controls';
 import { ProgressChart } from './progress-chart';
 import { useExerciseProgress } from '@/app/hooks/use-exercise-progress';
-import { CenteredSpinner } from '../ui/spinner';
 
 interface Props {
   exerciseId: number;
@@ -17,16 +16,10 @@ export function ExerciseProgress({ exerciseId, measurementType }: Props) {
   const [timeRange, setTimeRange] = useState<TimeRange>('30d');
   const [chartType, setChartType] = useState<ChartType>('line');
 
-  const { loading, prStats, getChartData } = useExerciseProgress(
+  const { prStats, getChartData } = useExerciseProgress(
     exerciseId,
     measurementType
   );
-
-  if (loading) {
-    return (
-      <CenteredSpinner />
-    );
-  }
 
   if (!prStats) {
     return (

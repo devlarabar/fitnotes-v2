@@ -2,27 +2,7 @@ import React from 'react';
 import { Trophy, Info } from 'lucide-react';
 import { Card } from '../ui';
 import { Tooltip, TooltipTrigger, TooltipContent } from '../ui/tooltip';
-
-interface WeightStats {
-  type: 'weight';
-  maxWeight: number;
-  bestReps: number;
-  unit: string;
-}
-
-interface DistanceStats {
-  type: 'distance';
-  maxDistance: number;
-  bestTime: number;
-  unit: string;
-}
-
-interface TimeStats {
-  type: 'time';
-  maxTime: number;
-}
-
-type PRStats = WeightStats | DistanceStats | TimeStats;
+import { PRStats } from '@/app/lib/personal-records.types';
 
 interface Props {
   stats: PRStats;
@@ -116,9 +96,10 @@ export function PRStatCard({ stats }: Props) {
                 <span className="text-lg text-accent-secondary">{stats.unit}</span>
               </p>
             </div>
+            {stats.bestPaceSeconds !== null && (
             <div>
               <div className="flex items-center gap-1.5 mb-1">
-                <p className="text-xs text-text-dim">Best Time</p>
+                <p className="text-xs text-text-dim">Best Pace</p>
                 <Tooltip>
                   <TooltipTrigger>
                     <Info 
@@ -129,14 +110,18 @@ export function PRStatCard({ stats }: Props) {
                   <TooltipContent 
                     className="bg-bg-tertiary text-text-primary border border-border-primary"
                   >
-                    Fastest time at your longest distance
+                    Your fastest pace over any distance
                   </TooltipContent>
                 </Tooltip>
               </div>
               <p className="text-3xl font-black text-text-primary">
-                {formatTime(stats.bestTime)}
+                {formatTime(stats.bestPaceSeconds)}{' '}
+                <span className="text-lg text-accent-secondary">
+                  /{stats.paceUnit}
+                </span>
               </p>
             </div>
+            )}
           </>
         )}
         {stats.type === 'time' && (

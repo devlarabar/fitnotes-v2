@@ -5,6 +5,12 @@ import { supabase } from '@/app/lib/supabase';
 import { Exercise, WeightUnit, DistanceUnit, Category, MeasurementType, Workout, DayComment } from '@/app/lib/schema';
 import { useUser } from './user-context';
 
+export const WORKOUT_COLUMNS =
+  'id, date, exercise, category, weight, weight_unit, reps, distance, distance_unit, time, comment, is_pr';
+
+// PostgREST caps each response at max_rows (supabase/config.toml)
+const PAGE_SIZE = 1000;
+
 interface WorkoutDataContextType {
   exercises: Exercise[];
   categories: Category[];
@@ -18,12 +24,28 @@ interface WorkoutDataContextType {
   addWorkout: (workout: Workout) => void;
   updateWorkout: (id: number, updates: Partial<Workout>) => void;
   deleteWorkout: (id: number) => void;
-  addComment: (comment: DayComment) => void;
-  updateComment: (id: number, text: string) => void;
-  deleteComment: (id: number) => void;
+  setComment: (comment: DayComment) => void;
+  removeComment: (date: string) => void;
 }
 
 const WorkoutDataContext = createContext<WorkoutDataContextType | undefined>(undefined);
+
+async function fetchAllWorkouts(userId: number): Promise<Workout[]> {
+  const workouts: Workout[] = [];
+  for (let page = 0; ; page++) {
+    const { data, error } = await supabase
+      .from('workouts')
+      .select(WORKOUT_COLUMNS)
+      .eq('user_id', userId)
+      .order('date', { ascending: false })
+      .order('id', { ascending: false })
+      .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+
+    if (error) throw error;
+    workouts.push(...data);
+    if (data.length < PAGE_SIZE) return workouts;
+  }
+}
 
 export function WorkoutDataProvider({ children }: { children: React.ReactNode }) {
   const { effectiveUserId } = useUser();
@@ -69,55 +91,19 @@ export function WorkoutDataProvider({ children }: { children: React.ReactNode })
 
       // Fetch user-specific data if effective user is resolved
       if (effectiveUserId) {
-        const [workoutsRes, commentsRes] = await Promise.all([
-          supabase
-            .from('workouts')
-            .select(`
-              id, date, exercise, category, weight, weight_unit, reps,
-              distance, distance_unit, time, comment, is_pr,
-              exercises(name), categories(name), weight_units(name), distance_units(name)
-            `)
-            .eq('user_id', effectiveUserId)
-            .order('date', { ascending: false })
-            .order('id', { ascending: false }),
+        const [allWorkouts, commentsRes] = await Promise.all([
+          fetchAllWorkouts(effectiveUserId),
           supabase
             .from('comments')
-            .select('*')
+            .select('id, date, comment')
             .eq('user_id', effectiveUserId)
         ]);
 
-        if (workoutsRes.data) {
-          const workouts = workoutsRes.data.map((item: any) => ({
-            id: item.id,
-            date: item.date,
-            exercise: item.exercise,
-            category: item.category,
-            weight: item.weight,
-            weight_unit: item.weight_unit,
-            reps: item.reps,
-            distance: item.distance,
-            distance_unit: item.distance_unit,
-            time: item.time,
-            comment: item.comment,
-            is_pr: item.is_pr,
-            exercises: item.exercises ? { name: item.exercises.name } : undefined,
-            categories: item.categories ? { name: item.categories.name } : undefined,
-            weight_units: item.weight_units ? { name: item.weight_units.name } : undefined,
-            distance_units: item.distance_units ? { name: item.distance_units.name } : undefined
-          }));
-          setWorkouts(workouts);
-        }
-
+        setWorkouts(allWorkouts);
         if (commentsRes.data) {
-          const commentsMap = new Map<string, DayComment>();
-          commentsRes.data.forEach((comment: any) => {
-            commentsMap.set(comment.date, {
-              id: comment.id,
-              date: comment.date,
-              comment: comment.comment
-            });
-          });
-          setDayComments(commentsMap);
+          setDayComments(new Map(
+            commentsRes.data.map(comment => [comment.date, comment])
+          ));
         }
       }
     } catch (err) {
@@ -143,33 +129,15 @@ export function WorkoutDataProvider({ children }: { children: React.ReactNode })
     setWorkouts(prev => prev.filter(w => w.id !== id));
   };
 
-  const addComment = (comment: DayComment) => {
+  const setComment = (comment: DayComment) => {
     setDayComments(prev => new Map(prev).set(comment.date, comment));
   };
 
-  const updateComment = (id: number, text: string) => {
+  const removeComment = (date: string) => {
     setDayComments(prev => {
-      const newMap = new Map(prev);
-      for (const [date, comment] of newMap.entries()) {
-        if (comment.id === id) {
-          newMap.set(date, { ...comment, comment: text });
-          break;
-        }
-      }
-      return newMap;
-    });
-  };
-
-  const deleteComment = (id: number) => {
-    setDayComments(prev => {
-      const newMap = new Map(prev);
-      for (const [date, comment] of newMap.entries()) {
-        if (comment.id === id) {
-          newMap.delete(date);
-          break;
-        }
-      }
-      return newMap;
+      const next = new Map(prev);
+      next.delete(date);
+      return next;
     });
   };
 
@@ -188,9 +156,8 @@ export function WorkoutDataProvider({ children }: { children: React.ReactNode })
         addWorkout,
         updateWorkout,
         deleteWorkout,
-        addComment,
-        updateComment,
-        deleteComment
+        setComment,
+        removeComment
       }}
     >
       {children}

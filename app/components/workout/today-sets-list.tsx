@@ -1,14 +1,16 @@
 import React from 'react';
-import { Trash2, Trophy, MessageSquare } from 'lucide-react';
+import { Trophy, MessageSquare } from 'lucide-react';
 import { Workout } from '@/app/lib/schema';
-import { Button, SetNumberBadge } from '../ui';
+import { SetNumberBadge } from '../ui';
+import { SetValues } from './set-values';
+import { DeleteSetButton } from './delete-set-button';
 
 interface Props {
   sets: Workout[];
   date: Date;
-  editingSetId: number | null;
+  editingSetId: number | undefined;
   onEdit: (set: Workout) => void;
-  onDelete: (setId: number) => void;
+  onDelete: (set: Workout) => void;
 }
 
 export function TodaySetsList({ sets, date, editingSetId, onEdit, onDelete }: Props) {
@@ -42,36 +44,12 @@ export function TodaySetsList({ sets, date, editingSetId, onEdit, onDelete }: Pr
             <div className="flex items-center gap-3 p-3">
               <SetNumberBadge number={idx + 1} />
               <div className="flex-1 flex gap-3 text-sm">
-                {set.weight !== null && set.weight !== undefined && (
-                  <span className="font-bold text-accent-secondary">
-                    {set.weight} {set.weight_units?.name}
-                  </span>
-                )}
-                {set.reps !== null && set.reps !== undefined && (
-                  <span className="text-text-secondary">{set.reps} reps</span>
-                )}
-                {set.distance !== null && set.distance !== undefined && (
-                  <span className="font-bold text-accent-secondary">
-                    {set.distance} {set.distance_units?.name}
-                  </span>
-                )}
-                {set.time && (
-                  <span className="text-text-secondary">{set.time}</span>
-                )}
+                <SetValues set={set} />
               </div>
               {set.is_pr && (
                 <Trophy size={16} className="text-yellow-500" />
               )}
-              <Button
-                variant="ghost"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(set.id);
-                }}
-                className="p-2 h-auto text-text-faint hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <Trash2 size={16} />
-              </Button>
+              <DeleteSetButton revealOnHover onClick={() => onDelete(set)} />
             </div>
             {set.comment && (
               <div className="px-3 pb-3 pt-0">

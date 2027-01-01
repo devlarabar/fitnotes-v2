@@ -1,96 +1,69 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { WeightUnit, DistanceUnit } from '@/app/lib/schema';
-import { Input } from './ui';
-import { Calendar, Dumbbell, Ruler } from 'lucide-react';
-
-interface LocalSet {
-  id: string | number;
-  weight?: number;
-  weight_unit?: number;
-  reps?: number;
-  distance?: number;
-  distance_unit?: number;
-  time?: string;
-  timestamp?: number;
-}
+import React, { useState, useRef } from 'react';
+import { DistanceUnit, SetFields, WeightUnit } from '@/app/lib/schema';
+import { formatIsoDate, parseIsoDate } from '@/app/lib/date';
+import { cn } from '@/app/lib/utils';
+import { useWorkoutData } from '@/app/contexts/workout-data-context';
+import { SetField, setFieldControlClassName } from './set-field';
+import { Calendar, Dumbbell, LucideIcon, Ruler } from 'lucide-react';
 
 interface Props {
-  set: LocalSet;
+  set: SetFields;
   date?: Date;
   onDateChange?: (date: Date) => void;
   measurementType?: string;
-  weightUnits: WeightUnit[];
-  distanceUnits: DistanceUnit[];
-  onUpdate: (updates: Partial<LocalSet>) => void;
+  onUpdate: (updates: Partial<SetFields>) => void;
 }
 
-const labelClass = "block text-[10px] font-black text-text-subtle uppercase tracking-tighter mb-1 px-1";
-const selectWrapClass = "flex items-center gap-2 bg-bg-primary border border-border-primary rounded-xl py-2 px-3 focus-within:border-accent-primary transition-all";
-const selectClass = "bg-transparent text-text-primary text-sm font-bold outline-none flex-1 cursor-pointer";
-
-function formatDateStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+interface UnitSelectProps {
+  icon: LucideIcon;
+  units: (WeightUnit | DistanceUnit)[];
+  value: number | null;
+  onChange: (unitId: number) => void;
 }
 
-function DateInput({ date, onChange }: {
-  date: Date;
-  onChange: (d: Date) => void;
-}) {
+interface TimeInputProps {
+  value: string;
+  onChange: (time: string) => void;
+  className?: string;
+}
+
+const numberClassName = cn(setFieldControlClassName, 'text-center');
+const timePartClassName = cn(setFieldControlClassName, 'w-8 flex-none text-center');
+
+function UnitSelect({ icon, units, value, onChange }: UnitSelectProps) {
   return (
-    <div>
-      <label className={labelClass}>Date</label>
-      <div className={selectWrapClass}>
-        <Calendar size={14} className="text-text-subtle shrink-0" />
-        <input
-          type="date"
-          value={formatDateStr(date)}
-          onChange={(e) => {
-            const [y, m, d] = e.target.value
-              .split('-').map(Number);
-            onChange(new Date(y, m - 1, d));
-          }}
-          className="bg-transparent text-text-primary text-sm font-bold outline-none flex-1 cursor-pointer"
-        />
-      </div>
-    </div>
+    <SetField label="Unit" icon={icon}>
+      <select
+        value={value ?? units[0]?.id}
+        onChange={e => onChange(parseInt(e.target.value))}
+        className={cn(setFieldControlClassName, 'cursor-pointer')}
+      >
+        {units.map(unit => (
+          <option key={unit.id} value={unit.id}>
+            {unit.name}
+          </option>
+        ))}
+      </select>
+    </SetField>
   );
 }
 
-function TimeInput({ value, onChange, label, className }: {
-  value: string;
-  onChange: (time: string) => void;
-  label?: string;
-  className?: string;
-}) {
+function TimeInput({ value, onChange, className }: TimeInputProps) {
   const parse = (v: string) => {
     const p = (v || '').split(':');
     return { h: p[0] || '', m: p[1] || '', s: p[2] || '' };
   };
 
   const [fields, setFields] = useState(() => parse(value));
-  const lastEmitted = useRef(value);
   const minsRef = useRef<HTMLInputElement>(null);
   const secsRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (value !== lastEmitted.current) {
-      setFields(parse(value));
-      lastEmitted.current = value;
-    }
-  }, [value]);
-
   const emit = (h: string, m: string, s: string) => {
     if (!h && !m && !s) {
-      lastEmitted.current = '';
       onChange('');
       return;
     }
-    const combined = `${(h || '0').padStart(2, '0')}:${m.padStart(2, '0')}:${s.padStart(2, '0')}`;
-    lastEmitted.current = combined;
-    onChange(combined);
+    onChange(`${(h || '0').padStart(2, '0')}:${m.padStart(2, '0')}:${s.padStart(2, '0')}`);
   };
 
   const handleChange = (field: 'h' | 'm' | 's', input: string) => {
@@ -119,22 +92,15 @@ function TimeInput({ value, onChange, label, className }: {
     }));
   };
 
-  const fieldClass = "text-center font-bold text-text-primary bg-transparent outline-none";
-
   return (
-    <div className={`flex-1 ${className || ''}`}>
-      {label && (
-        <label className="block text-[10px] font-black text-text-subtle uppercase tracking-tighter mb-1 px-1">
-          {label}
-        </label>
-      )}
-      <div className="flex items-center justify-center gap-1 bg-bg-primary border border-border-primary rounded-xl py-2 px-3 focus-within:border-accent-primary transition-all">
+    <SetField label="Time" className={className}>
+      <span className="flex flex-1 items-center justify-center gap-1">
         <input
           type="text"
           inputMode="numeric"
           value={fields.h}
           placeholder="HH"
-          className={`w-8 ${fieldClass} placeholder:text-text-faint`}
+          className={timePartClassName}
           onChange={e => handleChange('h', e.target.value)}
           onFocus={e => e.target.select()}
           onBlur={handleBlur}
@@ -146,7 +112,7 @@ function TimeInput({ value, onChange, label, className }: {
           inputMode="numeric"
           value={fields.m}
           placeholder="MM"
-          className={`w-8 ${fieldClass} placeholder:text-text-faint`}
+          className={timePartClassName}
           onChange={e => handleChange('m', e.target.value)}
           onFocus={e => e.target.select()}
           onBlur={handleBlur}
@@ -158,24 +124,31 @@ function TimeInput({ value, onChange, label, className }: {
           inputMode="numeric"
           value={fields.s}
           placeholder="SS"
-          className={`w-8 ${fieldClass} placeholder:text-text-faint`}
+          className={timePartClassName}
           onChange={e => handleChange('s', e.target.value)}
           onFocus={e => e.target.select()}
           onBlur={handleBlur}
         />
-      </div>
-    </div>
+      </span>
+    </SetField>
   );
 }
 
 export function SetInputs({
-  set, date, onDateChange, measurementType,
-  weightUnits, distanceUnits, onUpdate
+  set, date, onDateChange, measurementType, onUpdate
 }: Props) {
+  const { weightUnits, distanceUnits } = useWorkoutData();
   const type = measurementType?.toLowerCase() || '';
 
   const dateCell = date && onDateChange ? (
-    <DateInput date={date} onChange={onDateChange} />
+    <SetField label="Date" icon={Calendar}>
+      <input
+        type="date"
+        value={formatIsoDate(date)}
+        onChange={(e) => onDateChange(parseIsoDate(e.target.value))}
+        className={cn(setFieldControlClassName, 'cursor-pointer')}
+      />
+    </SetField>
   ) : null;
 
   // Distance (with time)
@@ -183,32 +156,22 @@ export function SetInputs({
     return (
       <>
         {dateCell}
-        <div>
-          <label className={labelClass}>Unit</label>
-          <div className={selectWrapClass}>
-            <Ruler size={14} className="text-text-subtle shrink-0" />
-            <select
-              value={set.distance_unit || distanceUnits[0]?.id}
-              onChange={e => onUpdate({ distance_unit: parseInt(e.target.value) })}
-              className={selectClass}
-            >
-              {distanceUnits.map(unit => (
-                <option key={unit.id} value={unit.id}>
-                  {unit.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <Input
-          label="Distance"
-          type="number"
-          step="0.1"
-          value={set.distance || ''}
-          onChange={e => onUpdate({ distance: parseFloat(e.target.value) || 0 })}
+        <UnitSelect
+          icon={Ruler}
+          units={distanceUnits}
+          value={set.distance_unit}
+          onChange={distance_unit => onUpdate({ distance_unit })}
         />
+        <SetField label="Distance">
+          <input
+            type="number"
+            step="0.1"
+            value={set.distance || ''}
+            onChange={e => onUpdate({ distance: parseFloat(e.target.value) || 0 })}
+            className={numberClassName}
+          />
+        </SetField>
         <TimeInput
-          label="Time"
           value={set.time || ''}
           onChange={time => onUpdate({ time })}
         />
@@ -221,9 +184,7 @@ export function SetInputs({
     return (
       <>
         {dateCell}
-        <div />
         <TimeInput
-          label="Time"
           value={set.time || ''}
           onChange={time => onUpdate({ time })}
           className="col-span-2"
@@ -236,35 +197,30 @@ export function SetInputs({
   return (
     <>
       {dateCell}
-      <div>
-        <label className={labelClass}>Unit</label>
-        <div className={selectWrapClass}>
-          <Dumbbell size={14} className="text-text-subtle shrink-0" />
-          <select
-            value={set.weight_unit || weightUnits[0]?.id}
-            onChange={e => onUpdate({ weight_unit: parseInt(e.target.value) })}
-            className={selectClass}
-          >
-            {weightUnits.map(unit => (
-              <option key={unit.id} value={unit.id}>
-                {unit.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-      <Input
-        label="Weight"
-        type="number"
-        value={set.weight || ''}
-        onChange={e => onUpdate({ weight: parseFloat(e.target.value) || 0 })}
+      <UnitSelect
+        icon={Dumbbell}
+        units={weightUnits}
+        value={set.weight_unit}
+        onChange={weight_unit => onUpdate({ weight_unit })}
       />
-      <Input
-        label="Reps"
-        type="number"
-        value={set.reps || ''}
-        onChange={e => onUpdate({ reps: parseInt(e.target.value) || 0 })}
-      />
+      <SetField label="Weight">
+        <input
+          type="number"
+          inputMode="decimal"
+          value={set.weight || ''}
+          onChange={e => onUpdate({ weight: parseFloat(e.target.value) || 0 })}
+          className={numberClassName}
+        />
+      </SetField>
+      <SetField label="Reps">
+        <input
+          type="number"
+          inputMode="numeric"
+          value={set.reps || ''}
+          onChange={e => onUpdate({ reps: parseInt(e.target.value) || 0 })}
+          className={numberClassName}
+        />
+      </SetField>
     </>
   );
 }

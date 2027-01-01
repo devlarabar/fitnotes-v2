@@ -1,14 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useWorkoutData } from '@/app/contexts/workout-data-context';
-import { useWorkout } from '@/app/hooks/use-workout';
 import { useUser } from '@/app/contexts/user-context';
 import { useTrainerAccess } from '@/app/hooks/use-trainer-access';
-import { Exercise } from '@/app/lib/schema';
+import { formatIsoDate, parseIsoDate } from '@/app/lib/date';
 import { DayNavigation } from '@/app/components/workout/day-navigation';
-import { DayWorkouts } from '@/app/components/workout/day-workouts';
+import { WorkoutDayView } from '@/app/components/workout-day-view';
 import { ExerciseTracker } from '@/app/components/workout/exercise-tracker';
 import { DayComment } from '@/app/components/day-comment';
 import { Plus } from 'lucide-react';
@@ -19,99 +18,42 @@ import { toast } from 'sonner';
 function WorkoutPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [viewDate, setViewDate] = useState(new Date());
-  const [trackingExercise, setTrackingExercise] = useState<Exercise | null>(null);
+  const viewDateStr = searchParams.get('date') ?? formatIsoDate(new Date());
+  const viewDate = parseIsoDate(viewDateStr);
+  const exerciseIdParam = searchParams.get('exerciseId');
 
   const { user, trainee, hasTrainer } = useUser();
   const isTrainer = user?.role === 'trainer';
 
-  const {
-    exercises,
-    weightUnits,
-    distanceUnits,
-    workouts,
-    dayComments,
-    loading,
-    refetch: refetchHistory
-  } = useWorkoutData();
-
-  const { saveSetToSupabase } = useWorkout();
-
-  const formatDate = (date: Date): string => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
-  const viewDateStr = formatDate(viewDate);
+  const { exercises, workouts, dayComments, loading } = useWorkoutData();
+  const trackingExercise = exerciseIdParam
+    ? exercises.find(e => e.id === Number(exerciseIdParam))
+    : undefined;
 
   const trainerAccess = useTrainerAccess(viewDateStr);
   const canWrite = !isTrainer || trainerAccess.hasAccess;
 
-  const getCommentForDate = (date: string) => {
-    return dayComments.get(date) || null;
+  const daySets = workouts.filter(w => w.date === viewDateStr);
+  const hasWorkoutsForDay = daySets.length > 0;
+
+  const showDay = (date: string) => {
+    window.history.replaceState(null, '', `?date=${date}`);
   };
 
-  // Handle URL params
-  useEffect(() => {
-    const dateParam = searchParams.get('date');
-    const exerciseIdParam = searchParams.get('exerciseId');
-
-    if (dateParam) {
-      const [y, m, d] = dateParam.split('-').map(Number);
-      setViewDate(new Date(y, m - 1, d));
-    }
-
-    if (exerciseIdParam) {
-      const exercise = exercises.find(e => e.id === Number(exerciseIdParam));
-      if (exercise) {
-        setTrackingExercise(exercise);
-      }
-    }
-  }, [searchParams, exercises]);
-
-  const dayComment = getCommentForDate(viewDateStr);
-
-  const getGroupedWorkouts = (date: string) => {
-    const dayWorkouts = workouts.filter(w => w.date === date);
-    const grouped = new Map<number, typeof dayWorkouts>();
-
-    dayWorkouts.forEach(workout => {
-      const existing = grouped.get(workout.exercise);
-      if (existing) {
-        existing.push(workout);
-      } else {
-        grouped.set(workout.exercise, [workout]);
-      }
-    });
-
-    return Array.from(grouped.entries()).map(([exerciseId, sets]) => ({
-      exercise: {
-        id: exerciseId,
-        name: sets[0].exercises?.name || 'Unknown',
-        category: sets[0].categories?.name || 'Other'
-      },
-      sets
-    }));
+  const shiftDay = (days: number) => {
+    const date = parseIsoDate(viewDateStr);
+    date.setDate(date.getDate() + days);
+    showDay(formatIsoDate(date));
   };
 
-  const groupedWorkouts = getGroupedWorkouts(viewDateStr);
-  const hasWorkoutsForDay = groupedWorkouts.length > 0;
+  const openExercise = (exerciseId: number) => {
+    window.history.pushState(
+      null, '', `?date=${viewDateStr}&exerciseId=${exerciseId}`
+    );
+  };
 
   const handleOpenSelector = () => {
-    const params = new URLSearchParams();
-    params.set('date', viewDateStr);
-    router.push(`/workout/category?${params}`);
-  };
-
-  const handleSaveSet = async (
-    exerciseId: number,
-    categoryId: number,
-    set: any,
-    date: Date
-  ) => {
-    return await saveSetToSupabase(exerciseId, categoryId, set, date);
+    router.push(`/workout/category?date=${viewDateStr}`);
   };
 
   const handleToggleTrainerAccess = async () => {
@@ -143,46 +85,25 @@ function WorkoutPageContent() {
   if (trackingExercise) {
     return (
       <ExerciseTracker
+        key={trackingExercise.id}
         exercise={trackingExercise}
         date={viewDate}
-        onSaveSet={handleSaveSet}
         canWrite={canWrite}
-        onBack={() => {
-          setTrackingExercise(null);
-          const params = new URLSearchParams();
-          params.set('date', viewDateStr);
-          router.push(`/workout?${params}`);
-        }}
+        onBack={() => showDay(viewDateStr)}
       />
     );
   }
 
-  const handlePrevDay = () => {
-    const newDate = new Date(viewDate);
-    newDate.setDate(newDate.getDate() - 1);
-    setViewDate(newDate);
-  };
-
-  const handleNextDay = () => {
-    const newDate = new Date(viewDate);
-    newDate.setDate(newDate.getDate() + 1);
-    setViewDate(newDate);
-  };
-
-  const handleToday = () => {
-    setViewDate(new Date());
-  };
-
-  const isToday = viewDate.toDateString() === new Date().toDateString();
+  const isToday = viewDateStr === formatIsoDate(new Date());
 
   return (
     <div className="space-y-6">
       <DayNavigation
         date={viewDate}
         isToday={isToday}
-        onPrevious={handlePrevDay}
-        onNext={handleNextDay}
-        onToday={handleToday}
+        onPrevious={() => shiftDay(-1)}
+        onNext={() => shiftDay(1)}
+        onToday={() => showDay(formatIsoDate(new Date()))}
       />
 
       {/* Trainer write access toggle — only shown to trainees who have a trainer */}
@@ -222,24 +143,16 @@ function WorkoutPageContent() {
       )}
 
       <DayComment
+        key={viewDateStr}
         date={viewDateStr}
-        initialComment={dayComment}
-        onUpdate={refetchHistory}
+        initialComment={dayComments.get(viewDateStr)}
         readOnly={!canWrite}
       />
 
       {hasWorkoutsForDay ? (
-        <DayWorkouts
-          date={viewDateStr}
-          groupedWorkouts={groupedWorkouts}
-          exercises={exercises}
-          weightUnits={weightUnits}
-          distanceUnits={distanceUnits}
-          onExerciseClick={(exerciseId) => {
-            const exercise = exercises.find(e => e.id === exerciseId);
-            if (exercise) setTrackingExercise(exercise);
-          }}
-          onUpdate={refetchHistory}
+        <WorkoutDayView
+          sets={daySets}
+          onExerciseClick={openExercise}
           readOnly={!canWrite}
         />
       ) : (
