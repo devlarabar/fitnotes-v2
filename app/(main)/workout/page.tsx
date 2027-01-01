@@ -10,6 +10,7 @@ import { PeriodNavigation } from '@/app/components/ui/period-navigation';
 import { WorkoutDayView } from '@/app/components/workout-day-view';
 import { ExerciseTracker } from '@/app/components/workout/exercise-tracker';
 import { DayComment } from '@/app/components/day-comment';
+import { DaySwipe } from '@/app/components/day-swipe';
 import { Plus } from 'lucide-react';
 import { Button } from '@/app/components/ui';
 import { Switch } from '@/app/components/ui/switch';
@@ -127,18 +128,20 @@ function WorkoutPageContent() {
         readOnly={!canWrite}
       />
 
-      {hasWorkoutsForDay ? (
-        <WorkoutDayView
-          sets={daySets}
-          onExerciseClick={openExercise}
-          readOnly={!canWrite}
-        />
-      ) : (
-        <div className={`flex h-52 items-center justify-center rounded-2xl
-          border-2 border-dashed border-border-primary text-text-muted`}>
-          No workouts recorded for this day
-        </div>
-      )}
+      <DaySwipe date={viewDateStr} onShiftDay={shiftDay}>
+        {hasWorkoutsForDay ? (
+          <WorkoutDayView
+            sets={daySets}
+            onExerciseClick={openExercise}
+            readOnly={!canWrite}
+          />
+        ) : (
+          <div className={`flex h-52 items-center justify-center rounded-2xl
+            border-2 border-dashed border-border-primary text-text-muted`}>
+            No workouts recorded for this day
+          </div>
+        )}
+      </DaySwipe>
 
       {canWrite && (
         <div className={`pointer-events-none fixed inset-x-0 bottom-24 z-30 flex

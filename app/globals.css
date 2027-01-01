@@ -30,7 +30,7 @@
   --color-success: #34d399;
   --color-danger: #f87171;
   --color-danger-soft: #3a1d26;
-  --color-trophy: #fbbf24;
+  --color-trophy: #fcd34d;
   --color-overlay: rgb(0 0 0 / 0.45);
   --color-switch-thumb: #ffffff;
 
@@ -83,7 +83,7 @@
   --color-success: #059669;
   --color-danger: #c53b3b;
   --color-danger-soft: #f8e9e9;
-  --color-trophy: #b7791f;
+  --color-trophy: #d97706;
 }
 
 @layer base {

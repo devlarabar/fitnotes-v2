@@ -130,7 +130,7 @@ export default function Calendar({ onDateSelect }: Props) {
         onToday={isCurrentMonthShown ? undefined : goToToday}
       />
 
-      <div className="grid grid-cols-7 gap-y-2">
+      <div className="grid grid-cols-7 gap-x-1 gap-y-2">
         {DAYS.map((day, index) => (
           <div key={index} className="py-2 text-center text-sm text-text-muted">
             {day}
@@ -148,7 +148,7 @@ export default function Calendar({ onDateSelect }: Props) {
               disabled={!item.isCurrentMonth}
               onClick={() => handleDateClick(item.date, item.isCurrentMonth)}
               className={cn(
-                `mx-auto flex h-14 w-14 flex-col items-center justify-center gap-1
+                `mx-auto flex h-14 w-full max-w-14 flex-col items-center justify-center gap-1
                 rounded-xl text-lg transition-colors enabled:cursor-pointer`,
                 {
                   'text-text-faint': !item.isCurrentMonth,
