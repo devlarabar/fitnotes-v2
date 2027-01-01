@@ -205,7 +205,7 @@ CREATE POLICY "Allow public read/write access" ON workouts FOR ALL USING (true);
 ### 6. Run the App
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 The app will now fetch exercises from Supabase and save workouts to the database!

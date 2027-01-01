@@ -37,8 +37,10 @@
 
 5. **Start the Next.js dev server:**
    ```bash
-   npm run dev
+   pnpm dev
    ```
+
+   After the first setup, `pnpm dev:local` runs steps 2 and 5 in one go.
 
 6. **Open the app:**
    - App: http://localhost:3000

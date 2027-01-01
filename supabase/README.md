@@ -40,8 +40,10 @@ This directory contains the Supabase configuration for local development.
 
 4. **Start your Next.js app:**
    ```bash
-   npm run dev
+   pnpm dev
    ```
+
+   After the first setup, `pnpm dev:local` runs steps 1 and 4 in one go.
 
 ## Useful Commands
 

@@ -313,8 +313,8 @@ const groupedWorkouts = workouts.reduce((acc, workout) => {
 ### Current State
 - No automated tests yet
 - Manual testing in development
-- Build validation via `npm run build`
-- Linting via `npm run lint`
+- Build validation via `pnpm build`
+- Linting via `pnpm lint`
 
 ### Future Testing Strategy
 - Unit tests for utility functions
@@ -326,27 +326,28 @@ const groupedWorkouts = workouts.reduce((acc, workout) => {
 ### Setup
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Set up environment variables
 cp .env.local.example .env.local
 # Edit .env.local with Supabase credentials
 
-# Run development server
-npm run dev
+# Run development server with local Supabase (needs Docker running)
+pnpm dev:local
 ```
 
 ### Common Commands
 ```bash
-npm run dev      # Start dev server
-npm run build    # Production build
-npm run start    # Start production server
-npm run lint     # Run ESLint
+pnpm dev:local   # Start local Supabase + dev server
+pnpm dev         # Start dev server only
+pnpm build       # Production build
+pnpm start       # Start production server
+pnpm lint        # Run ESLint
 ```
 
 ### Before Committing
-1. Run `npm run lint` - Must pass
-2. Run `npm run build` - Must succeed
+1. Run `pnpm lint` - Must pass
+2. Run `pnpm build` - Must succeed
 3. Test affected features manually
 4. Update documentation if needed
 
