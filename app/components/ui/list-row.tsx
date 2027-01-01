@@ -13,9 +13,10 @@ export function ListRow({ icon, label, onClick }: Props) {
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-4 border-b border-border-primary
-        py-2.5 text-left cursor-pointer touch-manipulation transition-colors
-        hover:bg-bg-secondary/60`}
+      className={`relative flex w-full items-center gap-4 rounded-lg px-3 py-2.5
+        text-left cursor-pointer touch-manipulation transition-colors
+        hover:bg-bg-secondary/60 after:absolute after:inset-x-3 after:bottom-0
+        after:h-px after:bg-border-primary`}
     >
       <IconContainer size="lg" className="font-bold">
         {icon}
