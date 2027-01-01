@@ -8,8 +8,8 @@ import { cn } from '@/app/lib/utils';
 
 interface Props {
   set: SetFields;
-  date: Date;
-  onDateChange: (date: Date) => void;
+  date?: Date;
+  onDateChange?: (date: Date) => void;
   measurementType?: string;
   onUpdate: (updates: Partial<SetFields>) => void;
   onSave: () => void;
@@ -60,7 +60,7 @@ export function SetForm({
           className={cn({ 'col-span-2': !onCancel })}
         >
           <Save size={18} />
-          {onCancel ? 'Update Set' : 'Save Set'}
+          {onCancel ? 'Update' : 'Save Set'}
         </Button>
       </div>
     </div>

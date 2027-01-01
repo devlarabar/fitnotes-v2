@@ -1,8 +1,9 @@
 import React from 'react';
-import { Trash2, Trophy, MessageSquare } from 'lucide-react';
+import { Trophy, MessageSquare } from 'lucide-react';
 import { Workout } from '@/app/lib/schema';
-import { Button, SetNumberBadge } from '../ui';
+import { SetNumberBadge } from '../ui';
 import { SetValues } from './set-values';
+import { DeleteSetButton } from './delete-set-button';
 
 interface Props {
   sets: Workout[];
@@ -48,16 +49,7 @@ export function TodaySetsList({ sets, date, editingSetId, onEdit, onDelete }: Pr
               {set.is_pr && (
                 <Trophy size={16} className="text-yellow-500" />
               )}
-              <Button
-                variant="ghost"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(set);
-                }}
-                className="p-2 h-auto text-text-faint hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <Trash2 size={16} />
-              </Button>
+              <DeleteSetButton revealOnHover onClick={() => onDelete(set)} />
             </div>
             {set.comment && (
               <div className="px-3 pb-3 pt-0">
