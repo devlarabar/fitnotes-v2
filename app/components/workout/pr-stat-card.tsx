@@ -9,7 +9,7 @@ interface Props {
 
 export function PRStatCard({ stats }: Props) {
   return (
-    <div className="grid grid-cols-2 gap-4 rounded-2xl bg-accent-soft px-5 py-4">
+    <div className="grid grid-cols-2 gap-4 rounded-2xl bg-highlight px-5 py-4">
       {stats.type === 'weight' && (
         <>
           <Stat

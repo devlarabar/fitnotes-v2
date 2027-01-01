@@ -144,7 +144,7 @@ export default function Calendar({ onDateSelect }: Props) {
               {item.day}
               <span
                 className={cn('h-1.5 w-1.5 rounded-full', {
-                  'bg-accent-primary': workout,
+                  'bg-marker': workout,
                 })}
               />
             </button>

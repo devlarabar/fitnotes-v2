@@ -21,7 +21,7 @@ interface Props {
   chartType: 'line' | 'bar';
 }
 
-const ACCENT = 'var(--color-accent-primary)';
+const ACCENT = 'var(--color-chart)';
 
 const axisProps = {
   axisLine: false,

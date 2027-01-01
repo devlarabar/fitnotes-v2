@@ -15,7 +15,7 @@ const sizeClasses = {
 };
 
 const variantClasses = {
-  primary: 'bg-accent-soft text-accent-primary',
+  primary: 'bg-tile text-on-tile',
   secondary: 'bg-bg-secondary text-text-muted'
 };
 

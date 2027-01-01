@@ -168,7 +168,7 @@ export function Analytics() {
       </div>
 
       {stats.workoutDays > 0 && (
-        <div className="rounded-2xl bg-accent-soft px-5 py-4 text-center">
+        <div className="rounded-2xl bg-highlight px-5 py-4 text-center">
           <p className="text-text-muted">Most active day</p>
           <p className="text-3xl font-bold text-text-primary">
             {stats.mostActiveDay}

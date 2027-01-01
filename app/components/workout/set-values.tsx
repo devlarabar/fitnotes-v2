@@ -19,7 +19,7 @@ export function SetValues({ set }: Props) {
     <>
       {set.weight !== null && (
         <span className={cellClassName}>
-          <span className="text-xl font-bold text-accent-primary">{set.weight}</span>{' '}
+          <span className="text-xl font-bold text-metric">{set.weight}</span>{' '}
           <span className={unitClassName}>{unitName(weightUnits, set.weight_unit)}</span>
         </span>
       )}
@@ -31,14 +31,14 @@ export function SetValues({ set }: Props) {
       )}
       {set.distance !== null && (
         <span className={cellClassName}>
-          <span className="text-xl font-bold text-accent-primary">{set.distance}</span>{' '}
+          <span className="text-xl font-bold text-metric">{set.distance}</span>{' '}
           <span className={unitClassName}>{unitName(distanceUnits, set.distance_unit)}</span>
         </span>
       )}
       {set.time && (
         <span
           className={cn(cellClassName, 'text-xl font-bold tabular-nums', {
-            'text-accent-primary': set.distance === null,
+            'text-metric': set.distance === null,
             'text-text-primary': set.distance !== null,
           })}
         >
