@@ -28,7 +28,7 @@ export function Switch({ checked, onChange, label, disabled }: Props) {
     >
       <span
         className={cn(
-          'inline-block h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200',
+          'inline-block h-5 w-5 rounded-full bg-switch-thumb shadow-sm transition-transform duration-200',
           {
             'translate-x-5.5': checked,
             'translate-x-0.5': !checked,

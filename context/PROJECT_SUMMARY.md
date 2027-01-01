@@ -127,26 +127,8 @@ Logic in `SetInputs.tsx` - reused everywhere (DRY)
 
 ## Custom Tailwind Colors
 
-Defined in `app/globals.css` using `@theme`:
-
-```css
---color-bg-primary: #020617       (slate-950)
---color-bg-secondary: #0f172a     (slate-900)
---color-bg-tertiary: #1e293b      (slate-800)
---color-border-primary: #1e293b   (slate-800)
---color-border-secondary: #0f172a (slate-900)
---color-text-primary: #f8fafc     (slate-50)
---color-text-secondary: #cbd5e1   (slate-300)
---color-text-muted: #94a3b8       (slate-400)
---color-text-dim: #64748b         (slate-500)
---color-text-subtle: #475569      (slate-600)
---color-text-faint: #334155       (slate-700)
---color-accent-primary: #8b5cf6   (violet-500)
---color-accent-secondary: #a78bfa (violet-400)
---color-accent-pink: #ec4899      (pink-500)
---color-success: #10b981          (emerald-500)
---color-danger: #ef4444           (red-500)
-```
+Defined in `app/globals.css`: dark values in `@theme`, light overrides in
+`:root:not(.dark)`. See that file for the current values.
 
 Use as: `bg-bg-primary`, `text-text-muted`, `border-border-primary`, etc.
 
