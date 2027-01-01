@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from './ui';
 import { DetailRow } from './ui/detail-row';
 import { signOut } from '@/app/lib/auth';
+import { downloadUserDataExport } from '@/app/lib/export-data';
 import { toast } from 'sonner';
-import { Sun } from 'lucide-react';
+import { Download, Sun } from 'lucide-react';
 import { useAuth } from '@/app/hooks/use-auth';
 import { useUser } from '@/app/contexts/user-context';
 import { useTheme } from '@/app/contexts/theme-context';
@@ -14,6 +15,19 @@ export function SettingsPage() {
   const { user: authUser } = useAuth();
   const { user: dbUser } = useUser();
   const { theme, toggleTheme } = useTheme();
+  const [exporting, setExporting] = useState(false);
+
+  const handleExport = async (userId: number) => {
+    setExporting(true);
+    try {
+      await downloadUserDataExport(userId);
+    } catch (err) {
+      console.error('Error exporting data:', err);
+      toast.error('Export failed. Try again.');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleSignOut = async () => {
     const { error } = await signOut();
@@ -51,6 +65,24 @@ export function SettingsPage() {
       {dbUser?.first_name && (
         <DetailRow label="Name">
           {dbUser.first_name} {dbUser.last_name}
+        </DetailRow>
+      )}
+
+      {dbUser && (
+        <DetailRow
+          label="Your data"
+          action={
+            <Button
+              variant="secondary"
+              onClick={() => handleExport(dbUser.id)}
+              disabled={exporting}
+            >
+              <Download size={18} />
+              {exporting ? 'Exporting...' : 'Export'}
+            </Button>
+          }
+        >
+          JSON file
         </DetailRow>
       )}
 
